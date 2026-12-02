@@ -1,0 +1,253 @@
+#!/usr/bin/env bash
+#
+# Installs this repo into an Obsidian vault's plugins directory.
+#
+# Builds first, so an install is never a stale bundle. The default runs build,
+# which tests, lints and formats before bundling. --skip-tests runs
+# build:no-tests, for a faster loop while debugging on a device.
+#
+# Default mode copies the built files as a real directory, because Obsidian
+# Sync does not follow symlinks and so never reaches mobile. --link symlinks
+# the repo instead, so a rebuild is picked up without reinstalling.
+#
+# Reads OBSIDIAN_VAULT_PATH from .env. Copy .env.example to .env and set it.
+
+set -euo pipefail
+
+# -P resolves symlinks and the on-disk casing, so the comparison in
+# link_plugin is stable however the script was invoked. macOS paths are
+# case-insensitive, so a differently-cased invocation must not repoint.
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+ENV_FILE="$REPO_ROOT/.env"
+
+# Prints an error block to stderr and exits. First argument is the headline,
+# remaining arguments are lines beneath it.
+fail() {
+	local headline="$1"
+	shift
+
+	echo "" >&2
+	echo "$headline" >&2
+	local line
+	for line in "$@"; do
+		echo "$line" >&2
+	done
+	echo "" >&2
+	exit 1
+}
+
+load_env() {
+	if [[ ! -f "$ENV_FILE" ]]; then
+		fail "Cannot install: no .env file found." \
+			"" \
+			"This file tells the installer which vault to link into." \
+			"It is gitignored, so each machine sets its own." \
+			"" \
+			"To create it:" \
+			"  1. cp .env.example .env" \
+			"  2. Set OBSIDIAN_VAULT_PATH to your vault folder" \
+			"  3. ./install"
+	fi
+	set -a
+	# shellcheck disable=SC1090
+	source "$ENV_FILE"
+	set +a
+
+	if [[ -z "${OBSIDIAN_VAULT_PATH:-}" ]]; then
+		fail "Cannot install: OBSIDIAN_VAULT_PATH is not set." \
+			"" \
+			"Set it in:" \
+			"  $ENV_FILE" \
+			"" \
+			"It must point at the folder containing your vault's .obsidian" \
+			"directory, for example:" \
+			"  OBSIDIAN_VAULT_PATH=/Users/you/ObsidianVault/Personal"
+	fi
+}
+
+plugin_id() {
+	grep -o '"id"[[:space:]]*:[[:space:]]*"[^"]*"' "$REPO_ROOT/manifest.json" |
+		head -1 |
+		sed 's/.*"id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/'
+}
+
+# Obsidian loads a plugin from these three files. Without all of them the
+# installed directory loads as a broken plugin.
+PLUGIN_FILES=(main.js manifest.json styles.css)
+
+build_plugin() {
+	local script="$1"
+
+	echo "Building ($script)..."
+	if ! (cd "$REPO_ROOT" && bun run "$script"); then
+		fail "Cannot install: the build failed." \
+			"" \
+			"The output above says why. The vault was left untouched, so the" \
+			"previous install is still in place." \
+			"" \
+			"To install the current code anyway, without the test suite:" \
+			"  ./install --skip-tests"
+	fi
+}
+
+check_build() {
+	local missing=()
+
+	for file in "${PLUGIN_FILES[@]}"; do
+		[[ -f "$REPO_ROOT/$file" ]] || missing+=("$file")
+	done
+
+	if [[ ${#missing[@]} -gt 0 ]]; then
+		fail "Cannot install: the plugin has not been built." \
+			"" \
+			"Missing: ${missing[*]}" \
+			"" \
+			"Obsidian loads the plugin from main.js, manifest.json and" \
+			"styles.css. Installing without them gives a broken plugin." \
+			"" \
+			"The build ran but did not produce them, so this is a build" \
+			"configuration problem rather than a missing step."
+	fi
+}
+
+check_vault() {
+	if [[ ! -d "$OBSIDIAN_VAULT_PATH/.obsidian" ]]; then
+		fail "Cannot install: that path is not an Obsidian vault." \
+			"" \
+			"  $OBSIDIAN_VAULT_PATH" \
+			"" \
+			"It has no .obsidian directory. OBSIDIAN_VAULT_PATH must point at" \
+			"the vault folder itself, not the plugins folder inside it." \
+			"" \
+			"Check the value in:" \
+			"  $ENV_FILE"
+	fi
+}
+
+# True when both paths are the same directory on disk, following symlinks.
+same_dir() {
+	local a b
+	a="$(cd "$1" 2>/dev/null && pwd -P)" || return 1
+	b="$(cd "$2" 2>/dev/null && pwd -P)" || return 1
+	[[ "$a" == "$b" ]] && return 0
+
+	# Case-insensitive volumes report different spellings of one directory.
+	# Inode plus device settles it.
+	local ia ib
+	ia="$(stat -f '%d:%i' "$a" 2>/dev/null)" || return 1
+	ib="$(stat -f '%d:%i' "$b" 2>/dev/null)" || return 1
+	[[ "$ia" == "$ib" ]]
+}
+
+link_plugin() {
+	local target="$1"
+
+	if [[ -e "$target" && ! -L "$target" ]]; then
+		if [[ -d "$target" ]]; then
+			fail "Cannot install: a real plugin directory already exists at" \
+				"  $target" \
+				"" \
+				"This is either a ./install install or one from the Community" \
+				"Plugins store. It may contain data.json, which holds your" \
+				"settings." \
+				"" \
+				"To keep copying (the mode Obsidian Sync needs for mobile):" \
+				"  ./install" \
+				"" \
+				"To replace it with a link to this repo:" \
+				"  1. Back up data.json if you want to keep your settings" \
+				"  2. rm -rf \"$target\"" \
+				"  3. ./install --link"
+		fi
+
+		fail "Cannot install: a file is in the way at" \
+			"  $target" \
+			"" \
+			"A plugin lives in a directory, so this file is not an install." \
+			"Check it is not something you meant to keep, then:" \
+			"  1. rm \"$target\"" \
+			"  2. ./install --link"
+	fi
+
+	# Already linked here: nothing to do. Compared by inode, because macOS
+	# paths are case-insensitive and a differently-cased but identical path
+	# must not count as a change.
+	if [[ -L "$target" ]] && same_dir "$target" "$REPO_ROOT"; then
+		echo "Already linked: $target -> $(readlink "$target")"
+		return
+	fi
+
+	if [[ -L "$target" ]]; then
+		echo "Repointing $target from $(readlink "$target")"
+	fi
+
+	mkdir -p "$(dirname "$target")"
+	# -h stops ln following an existing link and nesting inside the target.
+	ln -sfh "$REPO_ROOT" "$target"
+	echo "Linked $target -> $REPO_ROOT"
+	echo "Now enable Open or Create File in Obsidian: Settings, Community plugins, refresh, enable."
+}
+
+# data.json holds the settings, so it is left where it is.
+copy_plugin() {
+	local target="$1"
+
+	if [[ -e "$target" && ! -d "$target" && ! -L "$target" ]]; then
+		fail "Cannot install: a file is in the way at" \
+			"  $target" \
+			"" \
+			"A plugin lives in a directory, so this file is not an install." \
+			"Check it is not something you meant to keep, then:" \
+			"  1. rm \"$target\"" \
+			"  2. ./install"
+	fi
+
+	if [[ -L "$target" ]]; then
+		echo "Replacing link $target -> $(readlink "$target")"
+		rm "$target"
+	fi
+
+	mkdir -p "$target"
+	cp "${PLUGIN_FILES[@]/#/$REPO_ROOT/}" "$target/"
+	echo "Copied ${PLUGIN_FILES[*]} to $target"
+	echo "Obsidian Sync can now carry the plugin to mobile."
+}
+
+usage() {
+	fail "Unknown option: $1" \
+		"" \
+		"Usage:" \
+		"  ./install               copy the built files, so Sync reaches mobile" \
+		"  ./install --link        symlink the repo, for desktop development" \
+		"  ./install --skip-tests  bundle only, skipping the checks" \
+		"" \
+		"--link and --skip-tests can be combined."
+}
+
+main() {
+	local mode="copy"
+	local script="build"
+
+	for arg in "$@"; do
+		case "$arg" in
+		--link) mode="link" ;;
+		--skip-tests) script="build:no-tests" ;;
+		*) usage "$arg" ;;
+		esac
+	done
+
+	load_env
+	check_vault
+	build_plugin "$script"
+	check_build
+
+	local target
+	target="$OBSIDIAN_VAULT_PATH/.obsidian/plugins/$(plugin_id)"
+	if [[ "$mode" == "link" ]]; then
+		link_plugin "$target"
+	else
+		copy_plugin "$target"
+	fi
+}
+
+main "$@"

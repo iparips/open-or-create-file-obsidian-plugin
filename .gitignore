@@ -28,3 +28,6 @@ data.json
 .aider*
 
 .gooseignore
+
+# Local install target, see .env.example
+.env
