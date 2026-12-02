@@ -10,6 +10,10 @@ const DEFAULT_COMMAND_CONFIG: Partial<OpenOrCreateCommandConfig> = {
 	usePreviousNoteAsTemplate: false,
 }
 
+type LegacySettingsJSON = CreateOrOpenFilePluginSettingsJSON & {
+	commandConfigs?: OpenOrCreateCommandConfig[]
+}
+
 function migrateAndApplyDefaults(data: unknown): CreateOrOpenFilePluginSettingsJSON {
 	let settingsJSON = (data ||
 		CreateOrOpenFilePluginSettings.DEFAULT.toJSON()) as CreateOrOpenFilePluginSettingsJSON
@@ -19,15 +23,10 @@ function migrateAndApplyDefaults(data: unknown): CreateOrOpenFilePluginSettingsJ
 	// 1. New plugin writes both fields
 	// 2. Old plugin reads commandConfigs, edits, writes only commandConfigs
 	// 3. New plugin needs to use the updated commandConfigs, not stale openOrCreateCommandConfigs
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	if ((settingsJSON as any).commandConfigs) {
-		settingsJSON = {
-			...settingsJSON,
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			openOrCreateCommandConfigs: (settingsJSON as any).commandConfigs,
-		}
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		delete (settingsJSON as any).commandConfigs
+	const legacy = settingsJSON as LegacySettingsJSON
+	if (legacy.commandConfigs) {
+		const { commandConfigs, ...rest } = legacy
+		settingsJSON = { ...rest, openOrCreateCommandConfigs: commandConfigs }
 	}
 
 	// Ensure all commands have the new optional fields (for backward compatibility)
