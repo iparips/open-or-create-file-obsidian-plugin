@@ -188,9 +188,11 @@ link_plugin() {
 	echo "Now enable Open or Create File in Obsidian: Settings, Community plugins, refresh, enable."
 }
 
-# data.json holds the settings, so it is left where it is.
+# data.json holds the settings, so it is left where it is. Replacing a link
+# carries the linked directory's data.json across, or the plugin loads empty.
 copy_plugin() {
 	local target="$1"
+	local linked_settings=""
 
 	if [[ -e "$target" && ! -d "$target" && ! -L "$target" ]]; then
 		fail "Cannot install: a file is in the way at" \
@@ -204,12 +206,18 @@ copy_plugin() {
 
 	if [[ -L "$target" ]]; then
 		echo "Replacing link $target -> $(readlink "$target")"
+		[[ -f "$target/data.json" ]] && linked_settings="$(cd "$target" && pwd -P)/data.json"
 		rm "$target"
 	fi
 
 	mkdir -p "$target"
 	cp "${PLUGIN_FILES[@]/#/$REPO_ROOT/}" "$target/"
 	echo "Copied ${PLUGIN_FILES[*]} to $target"
+
+	if [[ -n "$linked_settings" && ! -e "$target/data.json" ]]; then
+		cp "$linked_settings" "$target/data.json"
+		echo "Copied settings from $linked_settings"
+	fi
 	echo "Obsidian Sync can now carry the plugin to mobile."
 }
 
