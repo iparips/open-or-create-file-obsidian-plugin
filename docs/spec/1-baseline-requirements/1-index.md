@@ -2,11 +2,11 @@
 
 Features built before the spec folders were split per feature, with the original progress checklist.
 
-- [4-acceptance-criteria.md](4-acceptance-criteria.md) - Smoke tests run by hand before a release
-- [1-last-period-note-as-template](1-last-period-note-as-template/1-index.md) - Use the previous period's note as the template
-- [2-settings-syncing](2-settings-syncing/1-index.md) - Reload settings when Obsidian Sync changes them
-- [3-folder-archiving](3-folder-archiving/1-index.md) - Move old dated folders into archive folders (not built)
-- [4-issue-7-partial-invalid-commands](4-issue-7-partial-invalid-commands/1-index.md) - Keep valid commands when a synced settings file holds invalid ones
+- [2-acceptance-criteria.md](2-acceptance-criteria.md) - Smoke tests run by hand before a release
+- [3-last-period-note-as-template](3-last-period-note-as-template/1-index.md) - Use the previous period's note as the template
+- [4-settings-syncing](4-settings-syncing/1-index.md) - Reload settings when Obsidian Sync changes them
+- [5-folder-archiving](5-folder-archiving/1-index.md) - Move old dated folders into archive folders (not built)
+- [6-issue-7-partial-invalid-commands](6-issue-7-partial-invalid-commands/1-index.md) - Keep valid commands when a synced settings file holds invalid ones
 
 ## Progress
 

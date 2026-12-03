@@ -1,6 +1,6 @@
 # Folder Archiving Implementation Tasks
 
-This task list implements the folder archiving feature as specified in [2-requirements.md](2-requirements.md) and designed in [5-design](5-design/index.md).
+This task list implements the folder archiving feature as specified in [2-requirements.md](2-requirements.md) and designed in [3-design](3-design/index.md).
 
 ## Phase 0: Code Refactoring (Pre-requisite)
 
