@@ -74,7 +74,7 @@
 }
 
 [data-plugin='open-or-create-file'] .settings-grid .setting-item {
-	padding: 0.5em 0;
+	padding: 0.5em 1em;
 	display: flex;
 	flex-direction: column;
 	gap: 0.5em;
@@ -248,7 +248,7 @@
 		grid-template-columns: 1fr 1fr;
 		gap: 1em;
 		align-items: start;
-		padding: 0.75em 0;
+		padding: 0.75em 1em;
 	}
 
 	[data-plugin='open-or-create-file'] .setting-item-info {
@@ -284,7 +284,7 @@
 	[data-plugin='open-or-create-file'] .settings-grid .setting-item {
 		grid-template-columns: 2fr 3fr;
 		gap: 2em;
-		padding: 1em 0;
+		padding: 1em;
 	}
 
 	[data-plugin='open-or-create-file'] .command-container {
