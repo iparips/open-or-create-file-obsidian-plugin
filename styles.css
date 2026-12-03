@@ -144,16 +144,16 @@
 }
 
 [data-plugin='open-or-create-file'] .settings-grid .setting-item input.error {
-	border-color: var(--interactive-accent) !important;
-	border-width: 2px !important;
-	box-shadow: 0 0 0 1px var(--interactive-accent) !important;
-	background-color: var(--interactive-accent-hover-alt) !important;
+	border-color: var(--interactive-accent);
+	border-width: 2px;
+	box-shadow: 0 0 0 1px var(--interactive-accent);
+	background-color: var(--interactive-accent-hover-alt);
 }
 
 [data-plugin='open-or-create-file'] .settings-grid .setting-item input.error:focus {
-	outline: none !important;
-	border-color: var(--interactive-accent) !important;
-	box-shadow: 0 0 0 2px var(--interactive-accent-hover) !important;
+	outline: none;
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 2px var(--interactive-accent-hover);
 }
 
 /* Error summary styles */
@@ -189,8 +189,8 @@
 @media (max-width: 767px) {
 	[data-plugin='open-or-create-file'] .settings-grid .setting-item input {
 		/* Ensure consistent full width on all mobile devices */
-		width: 100% !important;
-		max-width: 100% !important;
+		width: 100%;
+		max-width: 100%;
 		margin: 0;
 		/* Better touch experience */
 		font-size: 16px; /* Prevents zoom on iOS */
@@ -364,8 +364,9 @@
 
 /* Accessibility improvements */
 @media (prefers-reduced-motion: reduce) {
-	[data-plugin='open-or-create-file'] * {
-		transition: none !important;
+	[data-plugin='open-or-create-file'] *,
+	[data-plugin='open-or-create-file'] input:is(:hover, :focus) {
+		transition: none;
 	}
 }
 
