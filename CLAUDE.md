@@ -16,5 +16,5 @@
 ## Docs
 
 - Architecture overview: docs/architecture/README.md
-- Specs live under docs/spec/ (not spec/), one numbered folder per feature, laid out per the sdd skill.
+- Specs live under docs/spec/ (not spec/), one folder per feature named YYYY-MM-DD-<slug> for the date work started, laid out per the sdd skill.
 - Code rules live in docs/rules/.
