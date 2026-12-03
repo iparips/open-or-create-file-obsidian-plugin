@@ -41,3 +41,8 @@ Why this matters: The symlink name must match the `id` field in manifest.json. T
 - Plugin settings are saved/loaded from the correct location
 - Obsidian Sync syncs settings to the correct directory
 - The plugin functions correctly in development
+
+## Code Conventions
+
+- [Maintainability rules](rules/maintainability_rules.md) - Function, file and directory size, structure and logging
+- [Unit test rules](rules/unit_test_rules.md) - Test cases, naming, structure, mocking and builders

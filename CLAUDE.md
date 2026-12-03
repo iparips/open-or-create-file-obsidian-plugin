@@ -15,5 +15,6 @@
 
 ## Docs
 
-- Architecture overview: docs/spec/1-architecture/README.md
-- Specs live under docs/spec/ (not spec/), numbered 0-rules through 4-tasks.
+- Architecture overview: docs/architecture/README.md
+- Specs live under docs/spec/ (not spec/), one numbered folder per feature, laid out per the sdd skill.
+- Code rules live in docs/rules/.

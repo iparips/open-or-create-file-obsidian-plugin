@@ -6,4 +6,4 @@
 - [x] Add test: does return default settings when all commands are invalid (regression guard)
 - [x] Add test: does return default settings when a root structural error is present
 - [x] Run full test suite and confirm all tests pass
-- [x] Mark feature complete in `docs/spec/2-requirements/0-index.md`
+- [x] Mark feature complete in `docs/spec/1-baseline-requirements/1-index.md`
