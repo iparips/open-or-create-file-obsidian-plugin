@@ -9,37 +9,30 @@ updated: 2026-12-04
 
 ### Decisions
 
-### D1: How does the bundle resolve react to Preact? [open]
+### D1: Preact directly, or through preact/compat? [resolved 2026-12-04]
 
-The build uses bun build, which has no alias flag like esbuild's.
+Directly. The user: treating Preact as its own framework is clearer and less magical than aliasing react to it in the bundle, Vitest and a third-party package.
 
-| Option                                                      | Cost                                                                    |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Package aliases: "react": "npm:@preact/compat" and likewise | Bundler and Vitest both resolve it with no config; lockfile reads oddly |
-| tsconfig paths mapping react to preact/compat               | Bun honours it; Vitest needs a matching alias                           |
-| Switch the bundle command to esbuild with alias flags       | esbuild is already a dev dependency; changes the build command          |
+| Option                       | Cost                                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------------------- |
+| Import preact directly       | Every component's imports and types change; use-file-picker goes; tests switch library |
+| Alias react to preact/compat | No component edits; a resolution trick in three places; compat hides event differences |
 
-The design picks one. Any of them meets the requirements.
+### D2: Which test library drives component tests? [resolved 2026-12-04]
 
-### D2: Which test library drives component tests? [open]
-
-| Option                                                | Cost                                                    |
-| ----------------------------------------------------- | ------------------------------------------------------- |
-| Keep @testing-library/react, aliased to preact/compat | No test edits if act and createRoot resolve             |
-| Switch to @testing-library/preact                     | Import changes in four test files; officially supported |
+@testing-library/preact, which follows from D1: @testing-library/react imports react-dom, which no longer ships.
 
 ### D3: Preact or Obsidian's Setting API? [resolved 2026-12-04]
 
-Preact. The user asked for the Preact spec after weighing both: it is a dependency swap rather than a rewrite of every component.
+Preact. The user asked for the Preact spec after weighing both: it swaps the runtime rather than rewriting every component on a different model.
 
-| Option                | Cost                                                    |
-| --------------------- | ------------------------------------------------------- |
-| Preact through compat | Build and test config; small behaviour differences      |
-| Obsidian Setting API  | Rewrites every settings component; adds settings search |
+| Option               | Cost                                                    |
+| -------------------- | ------------------------------------------------------- |
+| Preact               | Imports, types and events change; same component model  |
+| Obsidian Setting API | Rewrites every settings component; adds settings search |
 
 ### Assumptions
 
 - The review scanner flags the literal createElement("script") call. If it also flags other DOM patterns Preact uses, such as innerHTML assignment, the swap does not clear the blocker and D3 reopens.
-- preact/compat covers every React API the code uses: useState, useEffect, useRef, createRoot from react-dom/client, and React.FC types. A gap means a small code change at that call site, most likely SettingsTab mounting with Preact's render.
-- use-file-picker runs under preact/compat. If it does not, ActionsHeader falls back to a hidden file input, as ImportExportSettings already does.
+- The code uses no React API Preact lacks. The 2026-12-04 read found useState, useEffect, useRef, React.FC and one React.createElement; Preact has all of them under preact and preact/hooks. A gap found during design is a call-site change, not a reason to fall back to compat.
 - The tests pass locally before the swap. The clean-environment failure at OpenOrCreateSettings.test.tsx:163 belongs to the review fixes spec; if it is still open, run the suite on a fresh clone first, or a regression from the swap cannot be told apart from it.

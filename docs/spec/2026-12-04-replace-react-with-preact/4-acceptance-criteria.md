@@ -27,7 +27,15 @@ When  the tester changes a command name and reopens the tab
 Then  the new name shows, and the command palette lists it
 ```
 
-If an edit saves only after leaving the field, Preact's compat change event is not firing per keystroke.
+### Typing updates validation per keystroke
+
+```gherkin
+Given the plugin settings tab is open
+When  the tester clears a command name one character at a time
+Then  the validation message appears as the last character goes, before the field loses focus
+```
+
+If it appears only after leaving the field, that input still listens on onChange, which Preact fires on blur.
 
 ### Commands add and delete
 
@@ -45,6 +53,19 @@ When  the tester imports the exported settings file
 Then  the commands from the file replace the current ones
 And   exporting again downloads a file holding the same commands
 ```
+
+The import button opens the file input that replaced use-file-picker, so a dialog that never opens points there.
+
+### Settings import works on Android
+
+```gherkin
+Given Obsidian on an Android device, with the plugin from this branch installed
+And   the exported settings file saved on the device
+When  the tester taps Import settings and picks the file
+Then  the commands from the file replace the current ones
+```
+
+Run it on the current release first, as a baseline. If the file shows greyed out in both, the Android file provider is labelling it with a type other than JSON, which the swap did not cause. Not run on iOS, for lack of a device.
 
 ### Reopening the tab leaves one copy of the UI
 

@@ -13,11 +13,15 @@ Preact has no script hoisting, so swapping it in removes the finding at its sour
 
 ## In Scope
 
-- Replace the react and react-dom runtime dependencies with preact, through its compat layer, so component code keeps its React-style imports.
-- Point the production bundle (bun build in package.json) at Preact for every react and react-dom import, including those inside use-file-picker.
-- Point the Vitest run (vite.config.ts) at Preact, so the four React test files exercise the runtime that ships.
-- Keep the TypeScript types and the jsx setting in tsconfig.json consistent with the runtime that ships.
-- Keep behaviour unchanged: the settings tab renders, edits save, commands add and delete, settings import and export.
+- Use Preact as its own framework, not through preact/compat: no import, bundler or test alias maps react to it.
+- Replace react, react-dom, @types/react and @types/react-dom with preact in package.json.
+- Import from preact and preact/hooks in every component and hook, and replace React.FC with Preact's own component type.
+- Mount the settings tab with Preact's render in SettingsTab.ts, replacing createRoot and root.unmount.
+- Set jsxImportSource to preact in tsconfig.json, so JSX compiles against Preact.
+- Move text inputs from onChange to onInput. Preact passes DOM events straight through, so onChange fires on blur, where React fires it per keystroke.
+- Remove use-file-picker, which imports react, and open the settings import file with a file input in ActionsHeader.tsx.
+- Move the four component and hook test files from @testing-library/react to @testing-library/preact.
+- Keep behaviour unchanged: the settings tab renders, edits save as typed, commands add and delete, settings import and export.
 - Leave main.js with no createElement("script") call.
 - Update the architecture docs that name React as the settings UI runtime.
 - Mark the blocking row in the review fixes spec as resolved by this spec.
@@ -25,6 +29,7 @@ Preact has no script hoisting, so swapping it in removes the finding at its sour
 ## Out of Scope
 
 - Rewriting the settings UI on Obsidian's Setting API. It would also unlock getSettingDefinitions(), but it rewrites every component; revisit only if Preact fails review.
+- Bundling through preact/compat with react aliased to it. D1 in the decisions file rejects it.
 - The other review warnings, which the review fixes spec owns.
 
 ## References
@@ -32,11 +37,11 @@ Preact has no script hoisting, so swapping it in removes the finding at its sour
 ### Task
 
 - main.js - open first: grep it for createElement("script") before and after, to confirm the finding is gone.
-- package.json - open when changing dependencies or the build:no-tests bundle command.
-- vite.config.ts - open when aliasing the test runtime; it already aliases obsidian to a mock.
 - src/settings/common/SettingsTab.ts - open when replacing the createRoot mount and unmount.
-- src/settings/common/components/ActionsHeader.tsx - open when checking use-file-picker runs under Preact.
-- `src/settings/open-or-create/components/__tests__/OpenOrCreateSettings.test.tsx` - open when checking the test library works against Preact.
+- src/settings/common/components/ActionsHeader.tsx and src/types.ts - open when replacing use-file-picker; types.ts holds its SelectedFiles type.
+- src/settings/common/components/SettingInput.tsx - open when moving text inputs to onInput; it is the one DOM onChange handler.
+- `src/settings/open-or-create/components/__tests__/OpenOrCreateSettings.test.tsx` - open when moving tests to @testing-library/preact; it types into inputs, so it exercises the event change.
+- package.json and tsconfig.json - open when swapping dependencies and the JSX source.
 
 ### Project
 
