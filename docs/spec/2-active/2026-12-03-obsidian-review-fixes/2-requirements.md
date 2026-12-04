@@ -38,6 +38,12 @@ A rescan of 0.5.4 cleared both blocking findings and left the warnings marked Op
 
 ## Out of Scope
 
-- getSettingDefinitions stays unimplemented. The declarative API needs Obsidian 1.13, minAppVersion is 1.5.7, and the Preact settings UI would have to be described twice.
+- getSettingDefinitions stays unimplemented. The declarative settings API needs Obsidian 1.13, and minAppVersion is 1.5.7.
+  - Lost: the plugin's settings do not appear in Obsidian's settings search on 1.13 or later.
+  - Lost: the review scanner keeps reporting it as a warning on every release. It does not block the release.
+  - Gained: users on Obsidian 1.5.7 to 1.12 keep the plugin, with no version check in the code.
+  - Gained: each setting is described once, in the Preact settings UI. Implementing the API alongside it would describe every field twice, and the copies could drift.
+  - Gained: the Preact UI keeps its per-command cards, inline validation, and import and export, with no rewrite into the declarative format.
+  - Revisit when raising minAppVersion to 1.13. The declarative UI could then replace the Preact one rather than duplicate it.
 - The release-name and clean-build rows are not part of the source-code cleanup. They stay Open for separate work.
 - Major upgrades the advisories do not need: TypeScript 7, vitest 5, jsdom 31, @testing-library/jest-dom 8.
