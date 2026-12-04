@@ -47,16 +47,15 @@ const isDefault = (settings: CreateOrOpenFilePluginSettings): boolean =>
 	JSON.stringify(CreateOrOpenFilePluginSettings.DEFAULT.toJSON())
 
 const openJsonFileDialog = (onFileSelected: (file: File) => Promise<void>): void => {
-	const input = document.createElement('input')
-	input.type = 'file'
-	input.accept = '.json'
-	input.hidden = true
+	const input = document.body.createEl('input', {
+		type: 'file',
+		attr: { accept: '.json', hidden: true },
+	})
 	input.addEventListener('change', () => {
 		input.remove()
 		const file = input.files?.[0]
 		if (file) void onFileSelected(file)
 	})
 	input.addEventListener('cancel', () => input.remove())
-	document.body.appendChild(input)
 	input.click()
 }

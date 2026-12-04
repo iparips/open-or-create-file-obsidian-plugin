@@ -13,6 +13,7 @@ export default defineConfig({
 		teardownTimeout: 5000,
 		globals: true,
 		passWithNoTests: true,
+		setupFiles: ['./src/test-support/domHelpers.ts'],
 	},
 	optimizeDeps: {
 		exclude: ['obsidian'],
