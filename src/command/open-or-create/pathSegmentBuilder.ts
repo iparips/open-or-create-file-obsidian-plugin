@@ -35,9 +35,12 @@ export class PathSegmentBuilder {
 	static build(pattern: string, date: Date, timeShift?: TimeShift): string {
 		const targetDate = timeShift ? this.applyTimeShift(date, timeShift) : date
 
-		return pattern.replace(/{(year|month|day|date|time|week|dow)}/g, (_, unitPlaceholder) => {
-			return this.formatPlaceholder(unitPlaceholder, targetDate)
-		})
+		return pattern.replace(
+			/{(year|month|day|date|time|week|dow)}/g,
+			(_, unitPlaceholder: string) => {
+				return this.formatPlaceholder(unitPlaceholder, targetDate)
+			},
+		)
 	}
 
 	private static applyTimeShift(date: Date, timeShift: TimeShift): Date {

@@ -12,6 +12,8 @@
   obsidian lists as peerDependencies. Don't let `bun update --latest` bump them.
 - typescript must stay on 6.x until typescript-eslint supports TS 7.
 - main.js at repo root is a build artefact; never edit it.
+- The eslint-plugin-n override clears a minimatch advisory. @microsoft/eslint-plugin-sdl, via
+  eslint-plugin-obsidianmd, pins 17.10.3. Drop the override once sdl moves past it.
 
 ## Docs
 

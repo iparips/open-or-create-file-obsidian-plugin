@@ -13,4 +13,5 @@
 - obsidian-typings: Types for the private Obsidian APIs the plugin uses
 - vitest: Test framework
 - eslint/prettier: Code quality
+- eslint-plugin-obsidianmd: The rules the Obsidian community plugin review runs, at lint time
 - @testing-library/preact: Component testing

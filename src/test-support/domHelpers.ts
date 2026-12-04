@@ -1,7 +1,11 @@
 import type {} from 'obsidian'
 
-// Obsidian installs createEl on HTMLElement.prototype at runtime; happy-dom has no equivalent
+// Obsidian installs these DOM globals at runtime; happy-dom has no equivalent
 export class DomHelpers {
+	static installActiveDocument(): void {
+		window.activeDocument = document
+	}
+
 	static installCreateEl(): void {
 		HTMLElement.prototype.createEl = function <K extends keyof HTMLElementTagNameMap>(
 			this: HTMLElement,
@@ -21,4 +25,5 @@ export class DomHelpers {
 	}
 }
 
+DomHelpers.installActiveDocument()
 DomHelpers.installCreateEl()

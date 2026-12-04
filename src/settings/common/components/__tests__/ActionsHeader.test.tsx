@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { saveAs } from 'file-saver'
 import { Notice } from 'obsidian'
@@ -20,7 +20,8 @@ vi.mock('file-saver', () => ({
 }))
 
 describe('ActionsHeader', () => {
-	const mockOnSettingsImported = vi.fn()
+	const mockOnSettingsImported =
+		vi.fn<(settings: CreateOrOpenFilePluginSettings) => Promise<void>>()
 	let mockSettings: CreateOrOpenFilePluginSettings
 
 	beforeEach(() => {
@@ -77,8 +78,8 @@ describe('ActionsHeader', () => {
 
 	describe('import', () => {
 		let fileInput: HTMLInputElement
-		let clickSpy: ReturnType<typeof vi.spyOn>
-		let consoleErrorSpy: ReturnType<typeof vi.spyOn>
+		let clickSpy: MockInstance<() => void>
+		let consoleErrorSpy: MockInstance<typeof console.error>
 
 		beforeEach(async () => {
 			clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})

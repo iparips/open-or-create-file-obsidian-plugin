@@ -2,6 +2,7 @@ import type { FunctionComponent } from 'preact'
 import { Platform } from 'obsidian'
 import { saveAs } from 'file-saver'
 import { CreateOrOpenFilePluginSettings } from '../../models/CreateOrOpenFilePluginSettings'
+import type { CreateOrOpenFilePluginSettingsJSON } from '../../../types'
 import { parseSettings } from '../parseSettings'
 
 interface ActionsHeaderProps {
@@ -22,7 +23,7 @@ export const ActionsHeader: FunctionComponent<ActionsHeaderProps> = ({
 	const importSettings = (): void => {
 		openJsonFileDialog(async (file: File) => {
 			const settings = await parseSettings(async () => {
-				return JSON.parse(await file.text())
+				return JSON.parse(await file.text()) as CreateOrOpenFilePluginSettingsJSON
 			})
 
 			// Only update if validation passed (parseSettings returns DEFAULT on failure)
@@ -47,7 +48,7 @@ const isDefault = (settings: CreateOrOpenFilePluginSettings): boolean =>
 	JSON.stringify(CreateOrOpenFilePluginSettings.DEFAULT.toJSON())
 
 const openJsonFileDialog = (onFileSelected: (file: File) => Promise<void>): void => {
-	const input = document.body.createEl('input', {
+	const input = activeDocument.body.createEl('input', {
 		type: 'file',
 		attr: { accept: '.json', hidden: true },
 	})

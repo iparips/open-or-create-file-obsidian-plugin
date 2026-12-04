@@ -1,42 +1,34 @@
-import js from '@eslint/js'
-import tsPlugin from '@typescript-eslint/eslint-plugin'
-import tsParser from '@typescript-eslint/parser'
-import globals from 'globals'
+import { defineConfig, globalIgnores } from 'eslint/config'
+import obsidianmd from 'eslint-plugin-obsidianmd'
 
-export default [
+export default defineConfig([
+	globalIgnores(['node_modules/', 'main.js', 'src/main.js', 'version-bump.mjs']),
+	...obsidianmd.configs.recommended,
 	{
-		ignores: ['node_modules/', 'main.js', 'src/main.js'],
-	},
-	js.configs.recommended,
-	{
-		files: ['**/*.js', '**/*.mjs'],
 		languageOptions: {
-			globals: {
-				...globals.node,
+			parserOptions: {
+				projectService: {
+					allowDefaultProject: ['eslint.config.mjs', 'vite.config.mts'],
+				},
 			},
 		},
 	},
 	{
 		files: ['**/*.ts', '**/*.tsx'],
-		languageOptions: {
-			parser: tsParser,
-			sourceType: 'module',
-			globals: {
-				...globals.node,
-				...globals.browser,
-			},
-		},
-		plugins: {
-			'@typescript-eslint': tsPlugin,
-		},
 		rules: {
-			...tsPlugin.configs['eslint-recommended'].overrides[0].rules,
-			...tsPlugin.configs.recommended.rules,
-			'no-unused-vars': 'off',
 			'@typescript-eslint/no-unused-vars': ['error', { args: 'none' }],
 			'@typescript-eslint/ban-ts-comment': 'off',
 			'no-prototype-builtins': 'off',
 			'@typescript-eslint/no-empty-function': 'off',
+			// Won't fix: the declarative settings API needs Obsidian 1.13, minAppVersion is 1.5.7
+			'obsidianmd/settings-tab/prefer-setting-definitions': 'off',
 		},
 	},
-]
+	{
+		// expect(mock.method) reads a vi.fn, which binds no this
+		files: ['**/__tests__/**'],
+		rules: {
+			'@typescript-eslint/unbound-method': 'off',
+		},
+	},
+])

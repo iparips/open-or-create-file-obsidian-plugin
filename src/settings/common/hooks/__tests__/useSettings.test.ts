@@ -144,7 +144,7 @@ describe('useSettings', () => {
 				.withCommand(aCommand().withCommandName('Synced From Another Device').build())
 				.build()
 
-			act(() => {
+			await act(() => {
 				settingsReloadedCallback(syncedSettings)
 			})
 
@@ -179,7 +179,7 @@ describe('useSettings', () => {
 				)
 				.build()
 
-			act(() => {
+			await act(() => {
 				settingsReloadedCallback(invalidSettings)
 			})
 

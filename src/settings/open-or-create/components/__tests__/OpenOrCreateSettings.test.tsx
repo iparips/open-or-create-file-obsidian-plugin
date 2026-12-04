@@ -38,7 +38,7 @@ vi.mock('../CommandCard', () => ({
 }))
 
 describe('OpenOrCreateSettings', () => {
-	const mockUpdateSettings = vi.fn()
+	const mockUpdateSettings = vi.fn<(settings: CreateOrOpenFilePluginSettings) => Promise<void>>()
 	let mockSettings: CreateOrOpenFilePluginSettings
 	let mockValidationResult: ValidationResult
 
