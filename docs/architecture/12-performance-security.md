@@ -16,7 +16,7 @@ Candidate search limited to 10 attempts to prevent excessive filesystem checks
 
 ### 4. Validation Performance
 
-Validation runs on every settings change in React component (acceptable for typical command count)
+Validation runs on every settings change in Preact component (acceptable for typical command count)
 
 ## Security Considerations
 

@@ -1,5 +1,4 @@
-import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EventRef, Events } from 'obsidian'
 import { SettingsLayout } from '../SettingsLayout'

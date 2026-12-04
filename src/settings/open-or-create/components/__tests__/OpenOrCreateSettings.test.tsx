@@ -1,5 +1,4 @@
-import React from 'react'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/preact'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { OpenOrCreateSettings } from '../OpenOrCreateSettings'
@@ -29,7 +28,7 @@ vi.mock('../CommandCard', () => ({
 			<input
 				data-testid={`command-name-${index}`}
 				value={command.commandName}
-				onChange={(e) => onUpdate(index, 'commandName', e.target.value)}
+				onInput={(e) => onUpdate(index, 'commandName', e.currentTarget.value)}
 			/>
 			<button data-testid={`delete-${index}`} onClick={() => onDelete(index)}>
 				Delete

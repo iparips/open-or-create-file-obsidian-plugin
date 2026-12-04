@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/preact'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Events, EventRef } from 'obsidian'
 import { useSettings } from '../useSettings'
@@ -111,7 +111,7 @@ describe('useSettings', () => {
 			expect(mockSettingsEvents.on).toHaveBeenCalledWith('settings-reloaded', expect.any(Function))
 		})
 
-		it('unsubscribes from event on unmount', () => {
+		it('unsubscribes from event on unmount', async () => {
 			const { unmount } = renderHook(() =>
 				useSettings({
 					initialSettings,
@@ -122,7 +122,7 @@ describe('useSettings', () => {
 
 			unmount()
 
-			expect(mockSettingsEvents.offref).toHaveBeenCalled()
+			await waitFor(() => expect(mockSettingsEvents.offref).toHaveBeenCalled())
 		})
 
 		it('updates settings when settings-reloaded event fires', async () => {

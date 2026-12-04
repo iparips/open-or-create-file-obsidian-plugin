@@ -24,7 +24,7 @@ src/
 │   │   │   ├── SettingInput.tsx          # Reusable input
 │   │   │   ├── SettingToggle.tsx         # Reusable toggle
 │   │   │   └── ValidationSummary.tsx     # Validation display
-│   │   ├── hooks/                        # React hooks
+│   │   ├── hooks/                        # Preact hooks
 │   │   │   └── useSettings.ts            # Settings state management
 │   │   └── validation/                   # Validation logic
 │   │       ├── validateSettings.ts       # Top-level validation

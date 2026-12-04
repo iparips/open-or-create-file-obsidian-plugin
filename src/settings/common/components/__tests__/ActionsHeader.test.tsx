@@ -1,48 +1,19 @@
-import React from 'react'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { saveAs } from 'file-saver'
+import { Notice } from 'obsidian'
 import { ActionsHeader } from '../ActionsHeader'
-import type { CreateOrOpenFilePluginSettings } from '../../../../types'
+import type { CreateOrOpenFilePluginSettings } from '../../../models/CreateOrOpenFilePluginSettings'
 import { aCommand, aSettings } from '../../../../test-support/builders'
+
+vi.mock('obsidian', () => ({
+	Notice: vi.fn(),
+}))
 
 // Mock file-saver
 vi.mock('file-saver', () => ({
 	saveAs: vi.fn(),
-}))
-
-// Mock use-file-picker
-const mockOpenFilePicker = vi.fn()
-vi.mock('use-file-picker', () => ({
-	useFilePicker: vi.fn(({ onFilesSuccessfullySelected }) => {
-		// Store the callback so tests can trigger it
-		mockOpenFilePicker.mockImplementation(() => {
-			onFilesSuccessfullySelected({
-				filesContent: [
-					{
-						content: JSON.stringify(
-							aSettings()
-								.withCommand(
-									aCommand()
-										.withCommandName('Imported Command')
-										.withTemplatePath('imported.md')
-										.withDestinationFolder('imported-folder')
-										.withFileName('imported-file.md')
-										.build(),
-								)
-								.build()
-								.toJSON(),
-						),
-					},
-				],
-			})
-		})
-		return {
-			openFilePicker: mockOpenFilePicker,
-			loading: false,
-		}
-	}),
 }))
 
 describe('ActionsHeader', () => {
@@ -88,8 +59,13 @@ describe('ActionsHeader', () => {
 	})
 
 	describe('import', () => {
-		it('opens file picker when import button is clicked', async () => {
-			const user = userEvent.setup()
+		let fileInput: HTMLInputElement
+		let clickSpy: ReturnType<typeof vi.spyOn>
+		let consoleErrorSpy: ReturnType<typeof vi.spyOn>
+
+		beforeEach(async () => {
+			clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+			consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
 			render(
 				<ActionsHeader
@@ -97,37 +73,79 @@ describe('ActionsHeader', () => {
 					updateSettingsAndTriggerValidation={mockOnSettingsImported}
 				/>,
 			)
-
-			await user.click(screen.getByText('Import settings'))
-
-			expect(mockOpenFilePicker).toHaveBeenCalled()
+			await userEvent.setup().click(screen.getByText('Import settings'))
+			fileInput = clickSpy.mock.contexts[0] as HTMLInputElement
 		})
 
-		it('calls onSettingsImported with parsed settings when valid file is selected', async () => {
-			const user = userEvent.setup()
+		afterEach(() => {
+			clickSpy.mockRestore()
+			consoleErrorSpy.mockRestore()
+			fileInput.remove()
+		})
 
-			render(
-				<ActionsHeader
-					settings={mockSettings}
-					updateSettingsAndTriggerValidation={mockOnSettingsImported}
-				/>,
-			)
+		const selectFiles = (files: File[]): void => {
+			fireEvent.change(fileInput, { target: { files } })
+		}
 
-			await user.click(screen.getByText('Import settings'))
+		it('opens a hidden JSON file input when import button is clicked', () => {
+			expect({
+				type: fileInput.type,
+				accept: fileInput.accept,
+				hidden: fileInput.hidden,
+				attached: document.body.contains(fileInput),
+			}).toEqual({ type: 'file', accept: '.json', hidden: true, attached: true })
+		})
 
-			const expectedSettings = aSettings()
-				.withCommand(
-					aCommand()
-						.withCommandName('Imported Command')
-						.withTemplatePath('imported.md')
-						.withDestinationFolder('imported-folder')
-						.withFileName('imported-file.md')
-						.build(),
+		it('removes the file input when the dialog is cancelled', () => {
+			fireEvent(fileInput, new Event('cancel'))
+
+			expect(document.body.contains(fileInput)).toBe(false)
+		})
+
+		it('ignores the change when no file is selected', () => {
+			selectFiles([])
+
+			expect(mockOnSettingsImported).not.toHaveBeenCalled()
+		})
+
+		describe('when a file is selected', () => {
+			it('removes the file input', () => {
+				selectFiles([new File(['{}'], 'settings.json')])
+
+				expect(document.body.contains(fileInput)).toBe(false)
+			})
+
+			it('updates settings with the imported commands when the file is valid', async () => {
+				const importedJSON = aSettings()
+					.withCommand(aCommand().withCommandName('Imported Command').build())
+					.build()
+					.toJSON()
+
+				selectFiles([new File([JSON.stringify(importedJSON)], 'settings.json')])
+
+				await waitFor(() => expect(mockOnSettingsImported).toHaveBeenCalledTimes(1))
+				expect(mockOnSettingsImported.mock.calls[0][0].toJSON().openOrCreateCommandConfigs).toEqual(
+					[
+						{
+							commandName: 'Imported Command',
+							templateFilePath: 'template.md',
+							destinationFolderPattern: 'folder',
+							fileNamePattern: 'file.md',
+							timeShift: '',
+							usePreviousNoteAsTemplate: false,
+						},
+					],
 				)
-				.build()
+			})
 
-			expect(mockOnSettingsImported).toHaveBeenCalledTimes(1)
-			expect(mockOnSettingsImported.mock.calls[0][0].toJSON()).toEqual(expectedSettings.toJSON())
+			it('leaves settings unchanged when the file is invalid', async () => {
+				selectFiles([new File(['not json'], 'settings.json')])
+
+				await waitFor(() =>
+					expect(Notice).toHaveBeenCalledWith('Failed to load settings. Using defaults.'),
+				)
+				expect(mockOnSettingsImported).not.toHaveBeenCalled()
+			})
 		})
 	})
 })

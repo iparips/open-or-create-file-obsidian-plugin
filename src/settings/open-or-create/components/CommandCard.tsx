@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import { useState } from 'preact/hooks'
+import type { FunctionComponent } from 'preact'
 import type { OpenOrCreateCommandConfig, ValidationError } from '../../../types'
 import { SettingInput } from '../../common/components/SettingInput'
 import { SettingToggle } from '../../common/components/SettingToggle'
@@ -24,7 +25,7 @@ interface CommandCardProps {
 	validationErrors?: ValidationError[]
 }
 
-export const CommandCard: React.FC<CommandCardProps> = ({
+export const CommandCard: FunctionComponent<CommandCardProps> = ({
 	command,
 	index,
 	onUpdate,

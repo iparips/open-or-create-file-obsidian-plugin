@@ -10,20 +10,20 @@ The settings layer is organised into three directories:
 
 Class: `SettingsTab`
 
-Purpose: Obsidian settings UI integration using React
+Purpose: Obsidian settings UI integration using Preact
 
 Lifecycle:
 
-- `display()`: Renders React component into Obsidian container
-- `hide()`: Validates settings and unmounts React root
+- `display()`: Renders the Preact component into the Obsidian container with `render()`
+- `hide()`: Validates settings and unmounts the tree with `render(null, containerEl)`
 
-React Integration: Uses `react-dom/client` with `createRoot()`
+Preact Integration: Imports `preact` and `preact/hooks` directly, with no `preact/compat` alias, so main.js carries no React DOM code
 
 ## 2. Settings Component (`src/settings/common/components/SettingsComponent.tsx`)
 
 Component: `SettingsComponent`
 
-Architecture: React with custom hook for state management
+Architecture: Preact with custom hook for state management
 
 Purpose: Main settings UI entrypoint that wires together child components
 
@@ -85,7 +85,7 @@ Child Components:
 - `CommandCard`: Individual command configuration UI with validation errors
 - Uses shared components: `SettingInput`, `SettingToggle`
 
-React Immutability Note:
+Preact Immutability Note:
 
 When updating settings in event handlers, components must create new instances to trigger re-renders:
 
@@ -95,4 +95,4 @@ newSettings.addOpenOrCreateCommand()
 await updateSettings(newSettings)
 ```
 
-This ensures React detects the change (new reference) rather than mutating the existing object.
+This ensures Preact detects the change (new reference) rather than mutating the existing object.

@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # Obsidian Review Fixes: Issues
@@ -9,10 +9,10 @@ The Obsidian plugin review scanned 0.5.1 (commit a07730e) and failed it on one b
 
 ## Blocking
 
-| Finding                                  | Location                    | Status    | Resolution                                                                  |
-| ---------------------------------------- | --------------------------- | --------- | --------------------------------------------------------------------------- |
-| Code creates script elements at runtime  | main.js, from react-dom     | Explained | React 19 resource hoisting, never reached; explanation sent to the reviewer |
-| Disabling no-explicit-any is not allowed | parseSettings.ts:22, 26, 29 | Fixed     | Legacy commandConfigs key typed instead (84381e4)                           |
+| Finding                                  | Location                    | Status | Resolution                                                           |
+| ---------------------------------------- | --------------------------- | ------ | -------------------------------------------------------------------- |
+| Code creates script elements at runtime  | main.js, from react-dom     | Fixed  | React replaced with Preact; see 2026-12-04-replace-react-with-preact |
+| Disabling no-explicit-any is not allowed | parseSettings.ts:22, 26, 29 | Fixed  | Legacy commandConfigs key typed instead (84381e4)                    |
 
 ## Warnings
 
@@ -32,7 +32,3 @@ The Obsidian plugin review scanned 0.5.1 (commit a07730e) and failed it on one b
 | Dependency advisories (10 packages)             | bun.lock                            | Open      | bun update; moment comes from obsidian and stays                   |
 | README placeholder text                         | README.md                           | Open      | Rename the TODO link to name the planned-features doc              |
 | Build fails in a clean environment              | OpenOrCreateSettings.test.tsx:163   | Open      | Not reproduced locally; try a fresh clone with npm ci and npm test |
-
-## Out of Scope
-
-- Replacing React with Preact or Obsidian's Setting API. Revisit only if the reviewer rejects the script-element explanation.

@@ -1,4 +1,4 @@
-import React from 'react'
+import type { FunctionComponent } from 'preact'
 
 interface SettingInputProps {
 	name: string
@@ -10,7 +10,7 @@ interface SettingInputProps {
 	error?: string
 }
 
-export const SettingInput: React.FC<SettingInputProps> = ({
+export const SettingInput: FunctionComponent<SettingInputProps> = ({
 	name,
 	description,
 	placeholder,
@@ -32,8 +32,8 @@ export const SettingInput: React.FC<SettingInputProps> = ({
 					className={`${error ? 'error' : ''}`}
 					placeholder={placeholder}
 					value={value ?? ''}
-					onChange={(e) => onChange(e.target.value)}
-					onBlur={(e) => onBlur?.(e.target.value)}
+					onInput={(e) => onChange(e.currentTarget.value)}
+					onBlur={(e) => onBlur?.(e.currentTarget.value)}
 				/>
 			</div>
 		</div>

@@ -1,4 +1,4 @@
-import React from 'react'
+import type { FunctionComponent } from 'preact'
 import type { OpenOrCreateCommandConfig } from '../../../types'
 import { CreateOrOpenFilePluginSettings } from '../../models/CreateOrOpenFilePluginSettings'
 import { CommandCard } from './CommandCard'
@@ -10,7 +10,7 @@ interface OpenOrCreateSettingsProps {
 	validationResult: ValidationResult
 }
 
-export const OpenOrCreateSettings: React.FC<OpenOrCreateSettingsProps> = ({
+export const OpenOrCreateSettings: FunctionComponent<OpenOrCreateSettingsProps> = ({
 	settings,
 	updateSettingsAndTriggerValidation,
 	validationResult,

@@ -1,6 +1,5 @@
 import { App, Notice, PluginSettingTab } from 'obsidian'
-import React from 'react'
-import { createRoot, type Root } from 'react-dom/client'
+import { h, render } from 'preact'
 
 import type CreateOrOpenFilePlugin from '../../main'
 import { SettingsLayout } from './components/SettingsLayout'
@@ -9,7 +8,6 @@ import { CreateOrOpenFilePluginSettings } from '../models/CreateOrOpenFilePlugin
 
 export class SettingsTab extends PluginSettingTab {
 	saveSettingsAndRegisterCommands: (newSettings: CreateOrOpenFilePluginSettings) => Promise<void>
-	private root: Root | null = null
 
 	constructor(
 		app: App,
@@ -28,13 +26,13 @@ export class SettingsTab extends PluginSettingTab {
 		const plugin = this.plugin as CreateOrOpenFilePlugin
 		const currentSettings = plugin.settings
 
-		this.root = createRoot(containerEl)
-		this.root.render(
-			React.createElement(SettingsLayout, {
+		render(
+			h(SettingsLayout, {
 				settings: currentSettings,
 				saveSettingsAndRegisterCommands: this.saveSettingsAndRegisterCommands,
 				settingsEvents: plugin.settingsEvents,
 			}),
+			containerEl,
 		)
 	}
 
@@ -45,10 +43,7 @@ export class SettingsTab extends PluginSettingTab {
 		if (!validationResult.isValid) {
 			new Notice(`Please fill out the required settings for the new command to work`, 10000)
 		}
-		// Clean up React root when settings tab is hidden
-		if (this.root) {
-			this.root.unmount()
-			this.root = null
-		}
+		// Unmount the Preact tree when settings tab is hidden
+		render(null, this.containerEl)
 	}
 }

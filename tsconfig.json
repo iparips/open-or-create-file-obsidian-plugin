@@ -1,6 +1,7 @@
 {
 	"compilerOptions": {
 		"jsx": "react-jsx",
+		"jsxImportSource": "preact",
 		"allowJs": true,
 		"target": "ES2020",
 		"moduleResolution": "bundler",

@@ -1,7 +1,5 @@
-import React from 'react'
+import type { FunctionComponent } from 'preact'
 import { saveAs } from 'file-saver'
-import { useFilePicker } from 'use-file-picker'
-import type { SelectedFiles } from '../../../types'
 import { CreateOrOpenFilePluginSettings } from '../../models/CreateOrOpenFilePluginSettings'
 import { parseSettings } from '../parseSettings'
 
@@ -10,7 +8,7 @@ interface ActionsHeaderProps {
 	updateSettingsAndTriggerValidation: (settings: CreateOrOpenFilePluginSettings) => Promise<void>
 }
 
-export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
+export const ActionsHeader: FunctionComponent<ActionsHeaderProps> = ({
 	settings,
 	updateSettingsAndTriggerValidation,
 }) => {
@@ -20,28 +18,43 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
 		saveAs(blob, 'open-or-create-file-settings.json')
 	}
 
-	const { openFilePicker, loading } = useFilePicker({
-		accept: '.json',
-		multiple: false,
-		readAs: 'Text',
-		onFilesSuccessfullySelected: async (selectedFiles: SelectedFiles<string>) => {
+	const importSettings = (): void => {
+		openJsonFileDialog(async (file: File) => {
 			const settings = await parseSettings(async () => {
-				return JSON.parse(selectedFiles.filesContent[0].content)
+				return JSON.parse(await file.text())
 			})
 
 			// Only update if validation passed (parseSettings returns DEFAULT on failure)
-			if (settings !== CreateOrOpenFilePluginSettings.DEFAULT) {
+			if (!isDefault(settings)) {
 				await updateSettingsAndTriggerValidation(settings)
 			}
-		},
-	})
+		})
+	}
 
 	return (
 		<div className="button-container" data-plugin="open-or-create-file">
-			<button onClick={openFilePicker} disabled={loading}>
-				{loading ? 'Loading...' : 'Import settings'}
-			</button>
+			<button onClick={importSettings}>Import settings</button>
 			<button onClick={exportSettings}>Export settings</button>
 		</div>
 	)
+}
+
+// DEFAULT is a getter that builds a new instance, so compare by value, not reference
+const isDefault = (settings: CreateOrOpenFilePluginSettings): boolean =>
+	JSON.stringify(settings.toJSON()) ===
+	JSON.stringify(CreateOrOpenFilePluginSettings.DEFAULT.toJSON())
+
+const openJsonFileDialog = (onFileSelected: (file: File) => Promise<void>): void => {
+	const input = document.createElement('input')
+	input.type = 'file'
+	input.accept = '.json'
+	input.hidden = true
+	input.addEventListener('change', () => {
+		input.remove()
+		const file = input.files?.[0]
+		if (file) void onFileSelected(file)
+	})
+	input.addEventListener('cancel', () => input.remove())
+	document.body.appendChild(input)
+	input.click()
 }

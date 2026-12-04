@@ -1,11 +1,11 @@
-import React from 'react'
+import type { FunctionComponent } from 'preact'
 import type { ValidationResult } from '../validation/validationResult'
 
 interface ErrorSummaryProps {
 	validationResult: ValidationResult
 }
 
-export const ValidationSummary: React.FC<ErrorSummaryProps> = ({ validationResult }) => {
+export const ValidationSummary: FunctionComponent<ErrorSummaryProps> = ({ validationResult }) => {
 	if (validationResult.isValid) {
 		return null
 	}

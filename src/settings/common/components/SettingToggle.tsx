@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'preact/hooks'
+import type { FunctionComponent } from 'preact'
 import { ToggleComponent } from 'obsidian'
 
 interface SettingToggleProps {
@@ -8,7 +9,7 @@ interface SettingToggleProps {
 	onChange: (value: boolean) => void
 }
 
-export const SettingToggle: React.FC<SettingToggleProps> = ({
+export const SettingToggle: FunctionComponent<SettingToggleProps> = ({
 	name,
 	description,
 	value,

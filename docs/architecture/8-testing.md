@@ -70,5 +70,5 @@ expect(result).toEqual({
 ## Testing Libraries
 
 - Vitest: Test runner (configured in package.json)
-- @testing-library/react: React component testing
+- @testing-library/preact: Preact component and hook testing
 - happy-dom/jsdom: DOM environment for tests

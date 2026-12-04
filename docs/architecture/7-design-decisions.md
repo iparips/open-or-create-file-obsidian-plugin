@@ -10,15 +10,17 @@ Commands are registered dynamically based on settings:
 
 Trade-off: Commands must be unregistered and re-registered on settings changes
 
-## 2. React for Settings UI
+## 2. Preact for Settings UI
 
-Settings tab uses React instead of Obsidian's imperative API:
+Settings tab uses Preact instead of Obsidian's imperative API:
 
 - Better state management
 - Component reusability
 - Easier validation feedback
 
-Trade-off: Larger bundle size, React dependency
+Trade-off: Preact dependency, about 10 KB in main.js
+
+Preact replaced React because React DOM 19 ships script resource hoisting, whose createElement("script") calls failed the Obsidian plugin review. See [the Preact spec](../spec/2026-12-04-replace-react-with-preact/2-requirements.md).
 
 ## 3. Time Shift Unit Override
 
@@ -40,6 +42,6 @@ Future consideration: Allow independent time shift and search granularity
 
 Validation logic separated from UI components:
 
-- Pure validation functions (no React dependencies)
+- Pure validation functions (no Preact dependencies)
 - Reusable across settings tab and initialization
 - Easier to test

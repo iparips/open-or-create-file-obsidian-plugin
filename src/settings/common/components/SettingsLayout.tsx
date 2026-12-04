@@ -1,4 +1,4 @@
-import React from 'react'
+import type { FunctionComponent } from 'preact'
 import type { Events } from 'obsidian'
 
 import { useSettings } from '../hooks/useSettings'
@@ -13,7 +13,7 @@ interface SettingsComponentProps {
 	settingsEvents: Events
 }
 
-export const SettingsLayout: React.FC<SettingsComponentProps> = ({
+export const SettingsLayout: FunctionComponent<SettingsComponentProps> = ({
 	settings: initialSettings,
 	saveSettingsAndRegisterCommands,
 	settingsEvents,
