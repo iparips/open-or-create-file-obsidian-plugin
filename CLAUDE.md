@@ -17,4 +17,12 @@
 
 - Architecture overview: docs/architecture/README.md
 - Specs live under docs/spec/ (not spec/), one folder per feature named YYYY-MM-DD-<slug> for the date work started, laid out per the sdd skill.
+- Each spec sits in a stage folder: 1-upcoming (ideas for the future), 2-active (being built), 3-archived (shipped). Moving a spec between stages is the user's call.
 - Code rules live in docs/rules/.
+
+## Skill Inputs
+
+| Skill | Variable                  | Value                            |
+| ----- | ------------------------- | -------------------------------- |
+| sdd   | work_dir                  | docs/spec                        |
+| sdd   | sdd.work_lifecycle_stages | 1-upcoming, 2-active, 3-archived |

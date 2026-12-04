@@ -45,11 +45,11 @@ Preact has no script hoisting, so swapping it in removes the finding at its sour
 
 ### Project
 
-- [2026-12-03-obsidian-review-fixes/2-requirements.md](../2026-12-03-obsidian-review-fixes/2-requirements.md) - open when updating the blocking row, or checking which warnings another spec owns.
+- [2026-12-03-obsidian-review-fixes/2-requirements.md](../../2-active/2026-12-03-obsidian-review-fixes/2-requirements.md) - open when updating the blocking row, or checking which warnings another spec owns.
 
 ### Architecture
 
-- [docs/architecture/4-settings-ui.md](../../architecture/4-settings-ui.md) - open when checking how the settings tab mounts and holds state.
-- [docs/architecture/7-design-decisions.md](../../architecture/7-design-decisions.md) - open when recording the runtime change against decision 2.
+- [docs/architecture/4-settings-ui.md](../../../architecture/4-settings-ui.md) - open when checking how the settings tab mounts and holds state.
+- [docs/architecture/7-design-decisions.md](../../../architecture/7-design-decisions.md) - open when recording the runtime change against decision 2.
 
 Open decisions and assumptions are in [3-decisions.md](3-decisions.md).

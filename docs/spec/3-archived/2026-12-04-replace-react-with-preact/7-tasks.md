@@ -28,4 +28,4 @@ No design doc: the change is mechanical apart from the file input, which these t
    - SettingInput or OpenOrCreateSettings: each typed character reaches onChange before the input blurs.
 8. Run bun run build, then grep main.js for createElement("script") and for react-dom. Both must find nothing.
 9. Update docs/architecture: 4-settings-ui.md, 7-design-decisions.md (decision 2), 8-testing.md and 9-dependencies.md.
-10. In docs/spec/2026-12-03-obsidian-review-fixes/2-requirements.md, set the script-element row to Fixed, citing this spec, and remove its Out of Scope line about Preact.
+10. In docs/spec/2-active/2026-12-03-obsidian-review-fixes/2-requirements.md, set the script-element row to Fixed, citing this spec, and remove its Out of Scope line about Preact.

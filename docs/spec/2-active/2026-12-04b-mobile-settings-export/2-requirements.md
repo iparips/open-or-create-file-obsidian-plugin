@@ -43,6 +43,6 @@ Reproduced on origin/main at 45b8438, before the Preact swap, on 2026-12-04.
 
 ### Architecture
 
-- [docs/architecture/4-settings-ui.md](../../architecture/4-settings-ui.md) - open when checking how the settings tab mounts and what each component receives.
+- [docs/architecture/4-settings-ui.md](../../../architecture/4-settings-ui.md) - open when checking how the settings tab mounts and what each component receives.
 
 Open decisions and assumptions are in [3-decisions.md](3-decisions.md).

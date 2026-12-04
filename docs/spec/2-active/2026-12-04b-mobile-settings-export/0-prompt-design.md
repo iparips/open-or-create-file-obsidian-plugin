@@ -8,7 +8,7 @@ updated: 2026-12-04
 Paste into a fresh session at the repo root.
 
 ```text
-Design the spec in docs/spec/2026-12-04b-mobile-settings-export/. This is design only: write no production or test code and change nothing under src/.
+Design the spec in docs/spec/2-active/2026-12-04b-mobile-settings-export/. This is design only: write no production or test code and change nothing under src/.
 
 Read 2-requirements.md, 3-decisions.md and 4-acceptance-criteria.md, in that order. Every decision is resolved: D1 is share sheet only, with no fallback.
 

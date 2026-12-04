@@ -8,7 +8,7 @@ updated: 2026-12-04
 Paste into a fresh session at the repo root.
 
 ```text
-Build the spec in docs/spec/2026-12-04-replace-react-with-preact/: replace React with Preact, used directly, so main.js stops creating script elements.
+Build the spec in docs/spec/3-archived/2026-12-04-replace-react-with-preact/: replace React with Preact, used directly, so main.js stops creating script elements.
 
 Read 2-requirements.md and 3-decisions.md up front; every decision is resolved. Work through 7-tasks.md in order. Read 4-acceptance-criteria.md before task 8, and the architecture docs only at task 9.
 

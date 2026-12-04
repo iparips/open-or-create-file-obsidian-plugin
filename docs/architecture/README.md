@@ -26,7 +26,7 @@ The architecture documentation is organised into the following files:
 
 ## When Implementing New Features
 
-1. Create a feature folder under `docs/spec/` holding its requirements and design
+1. Create a feature folder under `docs/spec/2-active/` holding its requirements and design, and move it to `3-archived/` once shipped
 2. Follow the maintainability rules in `docs/rules/`
 3. Write tests following the unit test rules
 4. Update these architecture docs if core structure changes

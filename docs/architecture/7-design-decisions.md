@@ -20,7 +20,7 @@ Settings tab uses Preact instead of Obsidian's imperative API:
 
 Trade-off: Preact dependency, about 10 KB in main.js
 
-Preact replaced React because React DOM 19 ships script resource hoisting, whose createElement("script") calls failed the Obsidian plugin review. See [the Preact spec](../spec/2026-12-04-replace-react-with-preact/2-requirements.md).
+Preact replaced React because React DOM 19 ships script resource hoisting, whose createElement("script") calls failed the Obsidian plugin review. See [the Preact spec](../spec/3-archived/2026-12-04-replace-react-with-preact/2-requirements.md).
 
 ## 3. Time Shift Unit Override
 
