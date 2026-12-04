@@ -43,7 +43,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Run tests
-        run: npm run test:ci
+        run: bun run test:ci
 
       - name: Build with Bun
         run: bun run build:no-tests
