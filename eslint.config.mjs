@@ -1,9 +1,9 @@
-const js = require('@eslint/js')
-const tsPlugin = require('@typescript-eslint/eslint-plugin')
-const tsParser = require('@typescript-eslint/parser')
-const globals = require('globals')
+import js from '@eslint/js'
+import tsPlugin from '@typescript-eslint/eslint-plugin'
+import tsParser from '@typescript-eslint/parser'
+import globals from 'globals'
 
-module.exports = [
+export default [
 	{
 		ignores: ['node_modules/', 'main.js', 'src/main.js'],
 	},
