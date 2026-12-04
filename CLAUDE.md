@@ -3,7 +3,7 @@
 ## Commands
 
 - Test: `bun run test`
-- Build: `bun run build` (lints, formats, bundles to main.js at repo root)
+- Build: `bun run build` (tests, type-checks, lints, formats, bundles to main.js at repo root)
 - Version bump: `bun run version:patch` (also updates manifest.json and versions.json)
 
 ## Constraints

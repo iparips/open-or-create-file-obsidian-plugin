@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/preact'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Events, EventRef } from 'obsidian'
 import { useSettings } from '../useSettings'
-import type { CreateOrOpenFilePluginSettings } from '../../../../types'
+import type { CreateOrOpenFilePluginSettings } from '../../../models/CreateOrOpenFilePluginSettings'
 import { aCommand, aSettings } from '../../../../test-support/builders'
 
 const createMockEvents = (): Events => {
