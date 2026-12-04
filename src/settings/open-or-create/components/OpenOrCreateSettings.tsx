@@ -40,15 +40,15 @@ export const OpenOrCreateSettings: FunctionComponent<OpenOrCreateSettingsProps> 
 	return (
 		<div className="open-or-create-settings">
 			<div className="button-container" data-plugin="open-or-create-file">
-				<button onClick={addCommand}>Add command</button>
+				<button onClick={() => void addCommand()}>Add command</button>
 			</div>
 			{settings.getOpenOrCreateCommandConfigs().map((command: OpenOrCreateCommandConfig, index) => (
 				<CommandCard
 					key={index}
 					command={command}
 					index={index}
-					onUpdate={updateCommand}
-					onDelete={deleteCommand}
+					onUpdate={(i, k, v) => void updateCommand(i, k, v)}
+					onDelete={(i) => void deleteCommand(i)}
 					validationErrors={validationResult.getErrorsForCommand(index)}
 				/>
 			))}

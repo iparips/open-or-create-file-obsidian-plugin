@@ -104,11 +104,7 @@ export const CommandCard: FunctionComponent<CommandCardProps> = ({
 					name="Use previous note as template"
 					description="When enabled, automatically search for previous period's notes and use as template. Takes precedence over template file."
 					value={command.usePreviousNoteAsTemplate ?? false}
-					onChange={(value) => {
-						console.log('CommandCard onChange called with:', value)
-						console.log('Current value:', command.usePreviousNoteAsTemplate)
-						onUpdate(index, 'usePreviousNoteAsTemplate', value)
-					}}
+					onChange={(value) => onUpdate(index, 'usePreviousNoteAsTemplate', value)}
 				/>
 
 				<SettingInput
