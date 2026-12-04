@@ -28,18 +28,18 @@ switch (bumpType) {
 
 // Update package.json with new version
 packageJson.version = newVersion
-writeFileSync('package.json', JSON.stringify(packageJson, null, '\t'))
+writeFileSync('package.json', JSON.stringify(packageJson, null, '\t') + '\n')
 
 // read minAppVersion from manifest.json and bump version to target version
 let manifest = JSON.parse(readFileSync('manifest.json', 'utf8'))
 const { minAppVersion } = manifest
 manifest.version = newVersion
-writeFileSync('manifest.json', JSON.stringify(manifest, null, '\t'))
+writeFileSync('manifest.json', JSON.stringify(manifest, null, '\t') + '\n')
 
 // update versions.json with target version and minAppVersion from manifest.json
 let versions = JSON.parse(readFileSync('versions.json', 'utf8'))
 versions[newVersion] = minAppVersion
-writeFileSync('versions.json', JSON.stringify(versions, null, '\t'))
+writeFileSync('versions.json', JSON.stringify(versions, null, '\t') + '\n')
 
 // Create git tag for the new version
 try {
