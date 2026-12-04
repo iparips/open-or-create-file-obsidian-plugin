@@ -10,7 +10,7 @@
 ## Development Dependencies
 
 - typescript: Type safety
-- esbuild: Bundler (via Bun)
+- obsidian-typings: Types for the private Obsidian APIs the plugin uses
 - vitest: Test framework
 - eslint/prettier: Code quality
 - @testing-library/preact: Component testing
