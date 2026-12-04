@@ -1,4 +1,5 @@
 import type { FunctionComponent } from 'preact'
+import { Platform } from 'obsidian'
 import { saveAs } from 'file-saver'
 import { CreateOrOpenFilePluginSettings } from '../../models/CreateOrOpenFilePluginSettings'
 import { parseSettings } from '../parseSettings'
@@ -34,7 +35,8 @@ export const ActionsHeader: FunctionComponent<ActionsHeaderProps> = ({
 	return (
 		<div className="button-container" data-plugin="open-or-create-file">
 			<button onClick={importSettings}>Import settings</button>
-			<button onClick={exportSettings}>Export settings</button>
+			{/* Mobile webviews ignore file-saver's download link, so export would do nothing */}
+			{!Platform.isMobile && <button onClick={exportSettings}>Export settings</button>}
 		</div>
 	)
 }

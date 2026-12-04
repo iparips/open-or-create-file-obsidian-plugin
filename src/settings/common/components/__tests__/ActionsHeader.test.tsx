@@ -7,8 +7,11 @@ import { ActionsHeader } from '../ActionsHeader'
 import type { CreateOrOpenFilePluginSettings } from '../../../models/CreateOrOpenFilePluginSettings'
 import { aCommand, aSettings } from '../../../../test-support/builders'
 
+const platform = vi.hoisted(() => ({ isMobile: false }))
+
 vi.mock('obsidian', () => ({
 	Notice: vi.fn(),
+	Platform: platform,
 }))
 
 // Mock file-saver
@@ -22,6 +25,7 @@ describe('ActionsHeader', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks()
+		platform.isMobile = false
 		mockSettings = aSettings().withCommand(aCommand().build()).build()
 	})
 
@@ -55,6 +59,19 @@ describe('ActionsHeader', () => {
 			await user.click(screen.getByText('Export settings'))
 
 			expect(saveAs).toHaveBeenCalledWith(expect.any(Blob), 'open-or-create-file-settings.json')
+		})
+
+		it('hides the export button when running on mobile', () => {
+			platform.isMobile = true
+
+			render(
+				<ActionsHeader
+					settings={mockSettings}
+					updateSettingsAndTriggerValidation={mockOnSettingsImported}
+				/>,
+			)
+
+			expect(screen.queryByText('Export settings')).toBeNull()
 		})
 	})
 

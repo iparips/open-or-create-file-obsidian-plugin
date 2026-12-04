@@ -21,6 +21,7 @@ Reproduced on origin/main at 45b8438, before the Preact swap, on 2026-12-04.
 
 ## In Scope
 
+- Show the Export settings button on mobile again. ActionsHeader.tsx hides it on Platform.isMobile until export works there.
 - On mobile, share the exported settings file through the system share sheet, where the webview can share files.
 - Where it cannot, write the file into the vault and show a notice naming its path.
 - Cancelling the share sheet ends the export: no vault file and no notice.
