@@ -1,7 +1,7 @@
 {
 	"id": "open-or-create-file-command",
 	"name": "Open or Create File",
-	"version": "0.5.3",
+	"version": "0.5.4",
 	"minAppVersion": "1.5.7",
 	"description": "Create custom commands that open or create files using configurable patterns and templates.",
 	"author": "Ilya Paripsa",
