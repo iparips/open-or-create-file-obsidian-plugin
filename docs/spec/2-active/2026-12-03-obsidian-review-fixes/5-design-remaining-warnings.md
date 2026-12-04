@@ -45,7 +45,7 @@ No sequence diagram: no runtime flow changes shape.
 ### File input (Settings)
 
 - openJsonFileDialog in ActionsHeader.tsx builds the input with document.body.createEl('input', { type: 'file', attr: { accept: '.json', hidden: true } }) and drops the appendChild call.
-- happy-dom has no createEl, and ActionsHeader.test.tsx exercises the import path. createEl is a prototype augmentation Obsidian installs at runtime, not a module export, so the obsidian module mock cannot supply it. Add src/test-support/domHelpers.ts (new), which polyfills HTMLElement.prototype.createEl for the fields this code uses (type, attr) and appends the element, and register it under test.setupFiles in vite.config.mts.
+- happy-dom has no createEl, and ActionsHeader.test.tsx exercises the import path. createEl is a prototype augmentation Obsidian installs at runtime, not a module export, so the obsidian module mock cannot supply it. Add src/testUtils/obsidianDomGlobals.ts (new), which polyfills HTMLElement.prototype.createEl for the fields this code uses (type, attr) and appends the element, and register it under test.setupFiles in vite.config.mts.
 
 ### Console logging and void handlers (Settings)
 
@@ -104,4 +104,4 @@ One commit per heading under Changes, in this order: ESLint config, builtin-modu
 - src/settings/open-or-create/components/OpenOrCreateSettings.tsx:43, 50, 51
 - src/notes/\_\_tests\_\_/obsidianAdapter.test.ts:31-35, 68-69
 - src/notes/\_\_tests\_\_/noteCreator.test.ts:51-64
-- src/test-support/\_\_mocks\_\_/obsidian.ts
+- src/testUtils/\_\_mocks\_\_/obsidian.ts

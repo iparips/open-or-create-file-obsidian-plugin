@@ -4,7 +4,7 @@ import { ObsidianAdapter } from '../obsidianAdapter'
 import type { App } from 'obsidian'
 
 // Import mock functions directly
-import { mockApp } from '../../test-support/__mocks__/obsidian'
+import { mockApp } from '../../testUtils/__mocks__/obsidian'
 
 // Note: obsidian module is resolved via alias in vite.config.mts
 

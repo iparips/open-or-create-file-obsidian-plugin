@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockApp, mockTFile, mockTFolder, mockVault } from '../../test-support/__mocks__/obsidian'
+import { mockApp, mockTFile, mockTFolder, mockVault } from '../../testUtils/__mocks__/obsidian'
 import { ObsidianAdapter } from '../obsidianAdapter'
 import type { App, Vault } from 'obsidian'
 

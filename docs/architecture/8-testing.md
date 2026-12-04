@@ -1,9 +1,12 @@
 # Testing Architecture
 
-## Test Support (`src/test-support/`)
+## Test Support (`src/testUtils/`)
 
 - `__mocks__/obsidian.ts`: Mock Obsidian API for unit tests
 - `builders.ts`: Test data builders (CommandConfigBuilder, SettingsBuilder)
+- `obsidianDomGlobals.ts`: activeDocument and createEl, which Obsidian installs at runtime and happy-dom lacks. Registered as a Vitest setup file.
+
+The folder name matters. The Obsidian plugin review scan skips paths matching `testUtils*` but lints a `test-support/` folder as plugin code.
 
 ## Test Organisation
 
@@ -48,7 +51,7 @@ Tests organised by responsibility, colocated with source code in `__tests__/` di
 
 ## Builder Pattern
 
-Test data created using builder pattern (see `src/test-support/builders.ts`):
+Test data created using builder pattern (see `src/testUtils/builders.ts`):
 
 - Builders used for **setup** (arrange phase)
 - Plain objects used for **assertions** (for clarity)

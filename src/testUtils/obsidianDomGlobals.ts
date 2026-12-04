@@ -1,7 +1,7 @@
 import type {} from 'obsidian'
 
 // Obsidian installs these DOM globals at runtime; happy-dom has no equivalent
-export class DomHelpers {
+export class ObsidianDomGlobals {
 	static installActiveDocument(): void {
 		window.activeDocument = document
 	}
@@ -13,7 +13,7 @@ export class DomHelpers {
 			info: DomElementInfo = {},
 		): HTMLElementTagNameMap[K] {
 			const el = document.createElement(tag)
-			DomHelpers.applyAttributes(el, { ...info.attr, type: info.type ?? null })
+			ObsidianDomGlobals.applyAttributes(el, { ...info.attr, type: info.type ?? null })
 			return this.appendChild(el)
 		}
 	}
@@ -25,5 +25,5 @@ export class DomHelpers {
 	}
 }
 
-DomHelpers.installActiveDocument()
-DomHelpers.installCreateEl()
+ObsidianDomGlobals.installActiveDocument()
+ObsidianDomGlobals.installCreateEl()

@@ -5,7 +5,7 @@ import { saveAs } from 'file-saver'
 import { Notice } from 'obsidian'
 import { ActionsHeader } from '../ActionsHeader'
 import type { CreateOrOpenFilePluginSettings } from '../../../models/CreateOrOpenFilePluginSettings'
-import { aCommand, aSettings } from '../../../../test-support/builders'
+import { aCommand, aSettings } from '../../../../testUtils/builders'
 
 const platform = vi.hoisted(() => ({ isMobile: false }))
 

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EventRef, Events } from 'obsidian'
 import { SettingsLayout } from '../SettingsLayout'
 import type { CreateOrOpenFilePluginSettings } from '../../../models/CreateOrOpenFilePluginSettings'
-import { aCommand, aSettings } from '../../../../test-support/builders'
+import { aCommand, aSettings } from '../../../../testUtils/builders'
 
 const createMockEvents = (): Events => {
 	const partial: Partial<Events> = {

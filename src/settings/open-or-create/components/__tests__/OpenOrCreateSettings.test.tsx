@@ -5,7 +5,7 @@ import { OpenOrCreateSettings } from '../OpenOrCreateSettings'
 import type { OpenOrCreateCommandConfig } from '../../../../types'
 import { CreateOrOpenFilePluginSettings } from '../../../models/CreateOrOpenFilePluginSettings'
 import { ValidationResult } from '../../../common/validation/validationResult'
-import { aCommand, aSettings } from '../../../../test-support/builders'
+import { aCommand, aSettings } from '../../../../testUtils/builders'
 
 // Mock child components to isolate tests
 vi.mock('../../../common/components/ValidationSummary', () => ({

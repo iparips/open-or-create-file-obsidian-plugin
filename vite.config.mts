@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
 	resolve: {
 		alias: {
-			obsidian: new URL('./src/test-support/__mocks__/obsidian.ts', import.meta.url).pathname,
+			obsidian: new URL('./src/testUtils/__mocks__/obsidian.ts', import.meta.url).pathname,
 		},
 	},
 	test: {
@@ -13,7 +13,7 @@ export default defineConfig({
 		teardownTimeout: 5000,
 		globals: true,
 		passWithNoTests: true,
-		setupFiles: ['./src/test-support/domHelpers.ts'],
+		setupFiles: ['./src/testUtils/obsidianDomGlobals.ts'],
 	},
 	optimizeDeps: {
 		exclude: ['obsidian'],

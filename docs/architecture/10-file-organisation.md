@@ -38,7 +38,8 @@ src/
 │   │   │   └── CommandCard.tsx           # Individual command UI
 │   │   └── constants.ts                  # Default settings
 │   └── archive/                          # Archive feature (future)
-└── test-support/                         # Test utilities
+└── testUtils/                            # Test utilities, outside the plugin review scan
     ├── __mocks__/obsidian.ts             # Obsidian API mocks
+    ├── obsidianDomGlobals.ts             # activeDocument and createEl for happy-dom
     └── builders.ts                       # Test data builders
 ```

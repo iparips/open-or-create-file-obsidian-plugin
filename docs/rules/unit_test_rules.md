@@ -77,7 +77,7 @@ Then either group those sections using blank lines
 - Use builder pattern for creating test data in setup (arrange phase)
 - Builders reduce boilerplate and make tests more maintainable when data structures change
 - Never use builders in assertions - use plain objects to make expected values explicit and clear
-- Builders should be placed in `src/test-support/` directory
+- Builders should be placed in `src/testUtils/` directory
 
 Example:
 
