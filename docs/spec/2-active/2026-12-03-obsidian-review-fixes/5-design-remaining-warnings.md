@@ -45,7 +45,7 @@ No sequence diagram: no runtime flow changes shape.
 ### File input (Settings)
 
 - openJsonFileDialog in ActionsHeader.tsx builds the input with document.body.createEl('input', { type: 'file', attr: { accept: '.json', hidden: true } }) and drops the appendChild call.
-- happy-dom has no createEl, and ActionsHeader.test.tsx exercises the import path. createEl is a prototype augmentation Obsidian installs at runtime, not a module export, so the obsidian module mock cannot supply it. Add src/test-support/domHelpers.ts (new), which polyfills HTMLElement.prototype.createEl for the fields this code uses (type, attr) and appends the element, and register it under test.setupFiles in vite.config.ts.
+- happy-dom has no createEl, and ActionsHeader.test.tsx exercises the import path. createEl is a prototype augmentation Obsidian installs at runtime, not a module export, so the obsidian module mock cannot supply it. Add src/test-support/domHelpers.ts (new), which polyfills HTMLElement.prototype.createEl for the fields this code uses (type, attr) and appends the element, and register it under test.setupFiles in vite.config.mts.
 
 ### Console logging and void handlers (Settings)
 

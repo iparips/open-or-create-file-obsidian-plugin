@@ -3,7 +3,7 @@ import { mockApp, mockTFile, mockTFolder, mockVault } from '../../test-support/_
 import { ObsidianAdapter } from '../obsidianAdapter'
 import type { App, Vault } from 'obsidian'
 
-// Note: obsidian module is resolved via alias in vite.config.ts
+// Note: obsidian module is resolved via alias in vite.config.mts
 
 describe('ObsidianAdapter', () => {
 	let app: App
