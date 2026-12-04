@@ -70,6 +70,6 @@ export function createOrOpenFileCommandCallback(
 		await new NoteCreator(obsidianAdapter)
 			.openOrCreateFileFromTemplate(noteFilePath, effectiveTemplatePath)
 			.then((outcome) => new Notice(outcome))
-			.catch((err) => new Notice(err))
+			.catch((err: unknown) => new Notice(err instanceof Error ? err.message : String(err)))
 	}
 }

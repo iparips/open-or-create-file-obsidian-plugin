@@ -48,20 +48,22 @@ describe('NoteCreator', () => {
 
 		it('propagates error when template file is not found', async () => {
 			vi.spyOn(adapter, 'doesFileExist').mockReturnValue(false)
-			vi.spyOn(adapter, 'createFileAndFolder').mockRejectedValue('Template file not found')
+			vi.spyOn(adapter, 'createFileAndFolder').mockRejectedValue(
+				new Error('Template file not found'),
+			)
 
 			await expect(
 				noteCreator.openOrCreateFileFromTemplate(noteFilePath, templateFilePath),
-			).rejects.toBe('Template file not found')
+			).rejects.toThrow('Template file not found')
 		})
 
 		it('propagates error when file cannot be opened', async () => {
 			vi.spyOn(adapter, 'doesFileExist').mockReturnValue(true)
-			vi.spyOn(adapter, 'openFile').mockRejectedValue('Could not open file')
+			vi.spyOn(adapter, 'openFile').mockRejectedValue(new Error('Could not open file'))
 
 			await expect(
 				noteCreator.openOrCreateFileFromTemplate(noteFilePath, templateFilePath),
-			).rejects.toBe('Could not open file')
+			).rejects.toThrow('Could not open file')
 		})
 	})
 })

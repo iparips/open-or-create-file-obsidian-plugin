@@ -31,7 +31,7 @@ describe('ObsidianAdapter', () => {
 		it('rejects with error message when file cannot be opened', async () => {
 			vi.spyOn(app.workspace, 'openLinkText').mockRejectedValue(new Error('Failed to open'))
 
-			await expect(adapter.openFile(filePath, folderPath)).rejects.toBe(
+			await expect(adapter.openFile(filePath, folderPath)).rejects.toThrow(
 				'Could not open the filePath [test/folder/file.md], sourcePath[test/folder]',
 			)
 		})
@@ -65,7 +65,7 @@ describe('ObsidianAdapter', () => {
 		it('exits with error when template file is supplied but not found', async () => {
 			vi.spyOn(vault, 'getFileByPath').mockReturnValue(null)
 
-			await expect(adapter.createFileAndFolder(filePath, templatePath)).rejects.toBe(
+			await expect(adapter.createFileAndFolder(filePath, templatePath)).rejects.toThrow(
 				'Template file not found',
 			)
 		})

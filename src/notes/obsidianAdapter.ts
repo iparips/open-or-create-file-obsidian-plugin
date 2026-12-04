@@ -19,7 +19,9 @@ export class ObsidianAdapter {
 		return this.app.workspace
 			.openLinkText(normalizePath(filePath), normalizePath(sourcePath))
 			.catch(() =>
-				Promise.reject(`Could not open the filePath [${filePath}], sourcePath[${sourcePath}]`),
+				Promise.reject(
+					new Error(`Could not open the filePath [${filePath}], sourcePath[${sourcePath}]`),
+				),
 			)
 			.then(() => Promise.resolve('Note opened'))
 	}
@@ -49,6 +51,6 @@ export class ObsidianAdapter {
 		const templateFile = this.app.vault.getFileByPath(normalisedTemplatePath)
 		return templateFile
 			? this.app.vault.read(templateFile)
-			: Promise.reject('Template file not found')
+			: Promise.reject(new Error('Template file not found'))
 	}
 }
