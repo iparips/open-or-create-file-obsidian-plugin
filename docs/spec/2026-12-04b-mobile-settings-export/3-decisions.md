@@ -9,32 +9,20 @@ updated: 2026-12-04
 
 ### Decisions
 
-### D2: Where does the vault fallback write, and what if the file exists? [open]
+### D1: How does mobile export deliver the file? [resolved 2026-12-04]
 
-The file needs a stable path the notice can name, and a second export meets the first one's file.
+Share sheet only, with no fallback. The user: if a device cannot share, the button stays hidden and users export on desktop. Research found Android cannot share from a plugin, so in practice mobile export ships for iOS.
 
-| Option                             | Cost                                                    |
-| ---------------------------------- | ------------------------------------------------------- |
-| Vault root, fixed name, overwrite  | Simplest; a second export silently replaces the first   |
-| Vault root, name with a timestamp  | Never overwrites; exports pile up for the user to clean |
-| Plugin folder under the config dir | Out of sight; hidden from most system file managers     |
-
-The design closes it. The build proceeds either way, since only the path changes.
-
-### D1: Share sheet or vault write on mobile? [resolved 2026-12-04]
-
-Share sheet, falling back to a vault write where the webview cannot share files. The user chose the share route: it is the closest a mobile plugin gets to choosing where the file goes.
-
-| Option                        | Cost                                                 |
-| ----------------------------- | ---------------------------------------------------- |
-| Vault write only              | Always works; the user moves the file out by hand    |
-| Share sheet, vault fallback   | Closer to a save dialog; two paths to build and test |
-| Vault write on every platform | Simplest; desktop loses its save dialog              |
+| Option                      | Cost                                                  |
+| --------------------------- | ----------------------------------------------------- |
+| Share sheet only            | One path; Android keeps no mobile export              |
+| Share sheet, vault fallback | Export everywhere; a second path to build and test    |
+| Vault write only            | Works everywhere; the user moves the file out by hand |
 
 ### Assumptions
 
-- Obsidian's iOS webview exposes navigator.share and navigator.canShare with file support, as Safari has since iOS 15. Unverified, for lack of an iOS device. If it does not, iOS takes the vault fallback, which is a working export rather than rework.
-- Obsidian's Android webview may not expose navigator.share at all: Android WebView leaves it to the host app. If it does not, Android always takes the vault fallback, and the share path runs only on iOS.
-- navigator.share needs the transient activation of the click. Building the file is synchronous today. If the design awaits anything before calling share, the call throws NotAllowedError and every export falls back to the vault.
-- canShare accepts a file typed application/json. If a webview refuses that type, the vault fallback runs; trying text/plain first would be a small change in the design, not rework.
-- Obsidian's file explorer hides .json files unless "Detect all file extensions" is on. The notice therefore names the path, so the user can find the file through the system file manager or the import file input.
+- Obsidian's iOS webview has navigator.share and navigator.canShare, and both take a File, per a probe on an iPhone in [obsidian-orca #272](https://github.com/zachhannum/obsidian-orca/issues/272). Obsidian offers no share call of its own. If a later iOS release drops it, the button hides itself again, which is the intended degradation.
+- Obsidian's Android webview has no navigator.share, per [notebook-navigator #1537](https://github.com/johansan/notebook-navigator/issues/1537) on Obsidian 1.14.4 and the [Single HTML Export README](https://github.com/trevorwe252-arch/Obsidian-Single-HTML-Export). If a later Obsidian adds it, Android gains export with no change here.
+- canShare accepts a file typed application/json. The orca probe tested PDF and text files, not JSON. If a webview refuses JSON, the button stays hidden; offering the file as text/plain is a small change, not rework.
+- navigator.share needs the transient activation of the tap. Building the file is synchronous today. If the design awaits anything before calling share, the call throws NotAllowedError and every export fails.
+- A cancelled share rejects with AbortError, per the orca probe. If a webview rejects a cancel with another error, cancelling shows the failure notice, which is wrong but harmless.

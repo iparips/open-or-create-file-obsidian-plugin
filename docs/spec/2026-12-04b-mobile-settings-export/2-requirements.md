@@ -21,31 +21,25 @@ Reproduced on origin/main at 45b8438, before the Preact swap, on 2026-12-04.
 
 ## In Scope
 
-- Show the Export settings button on mobile again. ActionsHeader.tsx hides it on Platform.isMobile until export works there.
-- On mobile, share the exported settings file through the system share sheet, where the webview can share files.
-- Where it cannot, write the file into the vault and show a notice naming its path.
-- Cancelling the share sheet ends the export: no vault file and no notice.
-- A share that fails for any reason other than cancelling falls back to the vault write.
+- On mobile, show Export settings only where the webview can share a JSON file, and hand the file to the system share sheet when tapped. ActionsHeader.tsx hides the button on every mobile device today.
+- Keep the button hidden on mobile where the webview cannot share the file. Those users export on desktop.
+- Cancelling the share sheet ends the export with no notice.
+- A share that fails for any other reason shows a notice saying the export failed.
 - Keep the file's content and name as desktop export writes them, so a mobile export imports anywhere a desktop one does.
 
 ## Out of Scope
 
-- Changing desktop export. Its save dialog works, so writing to the vault on every platform would only take it away.
+- Changing desktop export. Its save dialog works.
+- Writing the file into the vault, or anywhere else, where sharing is unavailable. D1 in the decisions file rejects a fallback.
 - Changing import, which already works on Android through the file input from the Preact swap.
 
 ## References
 
 ### Task
 
-- src/settings/common/components/ActionsHeader.tsx - open first: exportSettings is the code that fails on mobile.
-- src/settings/common/SettingsTab.ts - open when the export needs the vault: it holds app, and nothing below it receives app today.
-- src/settings/common/components/SettingsLayout.tsx - open when threading a new prop from SettingsTab down to ActionsHeader.
-- `src/test-support/__mocks__/obsidian.ts` - open when testing the platform branch: it exports no Platform and no Notice today.
-- `src/settings/common/components/__tests__/ActionsHeader.test.tsx` - open when planning tests: it mocks file-saver and intercepts the import file input.
-
-### Project
-
-- [2026-12-04-replace-react-with-preact/7-tasks.md](../2026-12-04-replace-react-with-preact/7-tasks.md) - open when matching the import file input's approach, task 5.
+- src/settings/common/components/ActionsHeader.tsx - open first: exportSettings is the code that fails on mobile, and the Platform.isMobile check hides its button.
+- `src/settings/common/components/__tests__/ActionsHeader.test.tsx` - open when planning tests: it mocks Platform, Notice and file-saver, and stubs a DOM method to intercept the import input.
+- [obsidian-orca PR #319](https://github.com/zachhannum/obsidian-orca/pull/319) - open when designing the share call: another plugin's iOS share, with its probe results, cancel handling and tap timing.
 
 ### Architecture
 

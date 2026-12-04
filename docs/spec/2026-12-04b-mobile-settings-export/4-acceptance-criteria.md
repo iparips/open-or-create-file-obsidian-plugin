@@ -10,47 +10,37 @@ updated: 2026-12-04
 - A test vault with the plugin built from this branch installed, on desktop and on an Android device
 - At least two configured commands in the plugin settings
 
-Not run on iOS, for lack of a device.
+The share path runs on iOS, and there is no iOS device to run it on. The unit suite covers it against a stubbed navigator; the checks below cover what can be reached.
 
-### Export on Android produces a file
+### Export stays hidden on Android
 
 ```gherkin
 Given the plugin settings tab is open on Android
-When  the tester taps Export settings
-Then  the share sheet offers the settings file, or a notice names the vault path it was written to
+When  the tester looks at the buttons above the commands
+Then  Import settings shows and Export settings does not
 ```
 
-Note which one appears: it says whether Android's webview can share files, and which of the checks below apply. If neither appears, the share threw and the fallback did not run.
+If Export settings shows, the webview reports it can share a JSON file. Tap it: a share sheet means Android gained sharing and the next two checks apply there; nothing happening means the detection is wrong.
 
 ### A shared file saves and imports back
 
 ```gherkin
-Given the share sheet is open from Export settings on Android
+Given Export settings opens the share sheet on a mobile device
 When  the tester saves the file to device storage, deletes a command, and imports the saved file
 Then  the deleted command is back
 ```
 
-Skip if the previous check took the vault path.
+Run only on a device where Export settings shows.
 
-### Cancelling the share sheet writes nothing
+### Cancelling the share sheet shows nothing
 
 ```gherkin
-Given the share sheet is open from Export settings on Android
+Given the share sheet is open from Export settings on a mobile device
 When  the tester dismisses it
-Then  no notice appears and no settings file is added to the vault
+Then  no notice appears
 ```
 
-Skip if the previous checks took the vault path.
-
-### A vault export imports back
-
-```gherkin
-Given Export settings wrote a file into the vault on Android
-When  the tester deletes a command and imports that file
-Then  the deleted command is back
-```
-
-Skip if export opened the share sheet.
+Run only on a device where Export settings shows.
 
 ### Desktop export is unchanged
 
