@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # Obsidian Review Fixes: Acceptance Criteria
@@ -66,4 +66,21 @@ Given the new release is published
 When  the Obsidian review rescans the plugin
 Then  no finding marked Fixed in 2-requirements.md reappears
 And   only the script-element finding remains blocking
+```
+
+### A missing template still shows a readable notice
+
+```gherkin
+Given a command whose template file path names a file that does not exist
+When  the user runs the command from the command palette
+Then  a notice reads "Template file not found"
+And   it does not read "[object Object]" or start with "Error:"
+```
+
+### Import settings still opens the file picker
+
+```gherkin
+Given the settings tab is open on desktop
+When  the user clicks Import settings and picks a valid settings JSON file
+Then  the commands from the file appear in the settings tab
 ```
