@@ -56,12 +56,12 @@ No sequence diagram: no runtime flow changes shape.
 
 Trialled in a scratch copy on 2026-12-04:
 
-1. bun update: obsidian 1.16.0 brings moment 2.31.0; vitest 4.1.12, jsdom 30.1.3 and eslint 10.16 clear @vitest/mocker, undici and flatted.
+1. bun update: obsidian 1.16.0 brings moment 2.31.0 and peers on @codemirror/state 6.7.6 and @codemirror/view 6.43.13. vitest 4.1.12, jsdom 30.1.3 and eslint 10.16 clear @vitest/mocker, undici and flatted.
 2. Pin @typescript-eslint/eslint-plugin and @typescript-eslint/parser to 8.74.0, which clears minimatch and brace-expansion. It still supports TypeScript 6.
 3. Delete bun.lock and run bun install. bun update leaves stale transitive versions of cross-spawn, ws, vite and source-map-js; a fresh resolve takes in-range fixed versions.
 4. bun audit then reports no vulnerabilities.
 
-Check after: @codemirror/state and @codemirror/view stay at 6.5.0 and 6.38.6, and typescript stays 6.x, per CLAUDE.md.
+Check after: @codemirror/state and @codemirror/view sit at 6.7.6 and 6.43.13, the exact peers obsidian 1.16.0 lists, and typescript stays 6.x, per CLAUDE.md.
 
 ## Unit Tests
 

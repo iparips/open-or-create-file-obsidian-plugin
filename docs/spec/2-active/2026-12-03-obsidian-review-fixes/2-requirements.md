@@ -18,23 +18,23 @@ A rescan of 0.5.4 cleared both blocking findings and left the warnings marked Op
 
 ## Warnings
 
-| Finding                                         | Location                            | Status    | Resolution                                                         |
-| ----------------------------------------------- | ----------------------------------- | --------- | ------------------------------------------------------------------ |
-| APIs newer than minAppVersion                   | obsidianAdapter.ts                  | Fixed     | minAppVersion raised to 1.5.7 (3473b65)                            |
-| Avoid !important                                | styles.css                          | Fixed     | Removed; scoped selectors outrank Obsidian's (92ba083)             |
-| No artifact attestations                        | Release workflow                    | Fixed     | Release assets attested with build provenance (e6ca64e)            |
-| happy-dom advisory GHSA-834v-8h66-3h79          | package.json                        | Fixed     | Bumped to 21.0.4 (a16cfc7)                                         |
-| getSettingDefinitions not implemented           | SettingsTab.ts:9                    | Won't fix | Only adds settings search on 1.13; duplicates every setting        |
-| Release name lacks the version                  | GitHub release                      | Open      | Prefix the release name with the version                           |
-| require() style imports                         | eslint.config.js:1-4                | Open      | Rename to eslint.config.mjs and convert to import and export       |
-| builtin-modules should be replaced              | package.json:35                     | Open      | Unused; remove it                                                  |
-| Promise rejection reasons are not Error objects | obsidianAdapter.ts:22, 52           | Open      | Reject with new Error; the Notice shows the error's message        |
-| document.createElement instead of createEl      | ActionsHeader.tsx:50                | Open      | Build the file input with document.body.createEl                   |
-| Unnecessary console logging                     | CommandCard.tsx:108, 109            | Open      | Delete the debug lines                                             |
-| Promise passed where void is expected           | OpenOrCreateSettings.tsx:43, 50, 51 | Open      | Wrap the async handlers with void at the call site                 |
-| Dependency advisories (10 packages)             | bun.lock                            | Open      | bun update, typescript-eslint to 8.74.0, regenerate bun.lock       |
-| README placeholder text                         | README.md                           | Fixed     | TODO link renamed to Feature history                               |
-| Build fails in a clean environment              | OpenOrCreateSettings.test.tsx:163   | Open      | Not reproduced locally; try a fresh clone with npm ci and npm test |
+| Finding                                         | Location                            | Status    | Resolution                                                                                                   |
+| ----------------------------------------------- | ----------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
+| APIs newer than minAppVersion                   | obsidianAdapter.ts                  | Fixed     | minAppVersion raised to 1.5.7 (3473b65)                                                                      |
+| Avoid !important                                | styles.css                          | Fixed     | Removed; scoped selectors outrank Obsidian's (92ba083)                                                       |
+| No artifact attestations                        | Release workflow                    | Fixed     | Release assets attested with build provenance (e6ca64e)                                                      |
+| happy-dom advisory GHSA-834v-8h66-3h79          | package.json                        | Fixed     | Bumped to 21.0.4 (a16cfc7)                                                                                   |
+| getSettingDefinitions not implemented           | SettingsTab.ts:9                    | Won't fix | Only adds settings search on 1.13; duplicates every setting                                                  |
+| Release name lacks the version                  | GitHub release                      | Open      | Prefix the release name with the version                                                                     |
+| require() style imports                         | eslint.config.js:1-4                | Fixed     | Renamed to eslint.config.mjs with import and export (2bee3ff)                                                |
+| builtin-modules should be replaced              | package.json:35                     | Fixed     | Unused; removed (0776f06)                                                                                    |
+| Promise rejection reasons are not Error objects | obsidianAdapter.ts:22, 52           | Fixed     | Reject with new Error; the Notice shows the error's message (649445f)                                        |
+| document.createElement instead of createEl      | ActionsHeader.tsx:50                | Fixed     | Built with document.body.createEl (81158ad)                                                                  |
+| Unnecessary console logging                     | CommandCard.tsx:108, 109            | Fixed     | Debug lines deleted (3325782)                                                                                |
+| Promise passed where void is expected           | OpenOrCreateSettings.tsx:43, 50, 51 | Fixed     | Async handlers wrapped with void at the call site (3325782)                                                  |
+| Dependency advisories (10 packages)             | bun.lock                            | Fixed     | bun update, typescript-eslint 8.74.0, codemirror pins follow obsidian 1.16.0, bun.lock regenerated (57ca6dc) |
+| README placeholder text                         | README.md                           | Fixed     | TODO link renamed to Feature history                                                                         |
+| Build fails in a clean environment              | OpenOrCreateSettings.test.tsx:163   | Open      | Not reproduced locally; try a fresh clone with npm ci and npm test                                           |
 
 ## Out of Scope
 
