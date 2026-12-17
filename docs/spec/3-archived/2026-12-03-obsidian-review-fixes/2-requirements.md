@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03
-updated: 2026-12-04
+updated: 2026-12-17
 ---
 
 # Obsidian Review Fixes: Issues
@@ -25,7 +25,7 @@ A rescan of 0.5.4 cleared both blocking findings and left the warnings marked Op
 | No artifact attestations                        | Release workflow                    | Fixed     | Release assets attested with build provenance (e6ca64e)                                                      |
 | happy-dom advisory GHSA-834v-8h66-3h79          | package.json                        | Fixed     | Bumped to 21.0.4 (a16cfc7)                                                                                   |
 | getSettingDefinitions not implemented           | SettingsTab.ts:9                    | Won't fix | Only adds settings search on 1.13; duplicates every setting                                                  |
-| Release name lacks the version                  | GitHub release                      | Open      | Prefix the release name with the version                                                                     |
+| Release name lacks the version                  | GitHub release                      | Fixed     | Release names lead with the version from 0.5.5 on, typed by hand when publishing                             |
 | require() style imports                         | eslint.config.js:1-4                | Fixed     | Renamed to eslint.config.mjs with import and export (2bee3ff)                                                |
 | builtin-modules should be replaced              | package.json:35                     | Fixed     | Unused; removed (0776f06)                                                                                    |
 | Promise rejection reasons are not Error objects | obsidianAdapter.ts:22, 52           | Fixed     | Reject with new Error; the Notice shows the error's message (649445f)                                        |
@@ -34,7 +34,6 @@ A rescan of 0.5.4 cleared both blocking findings and left the warnings marked Op
 | Promise passed where void is expected           | OpenOrCreateSettings.tsx:43, 50, 51 | Fixed     | Async handlers wrapped with void at the call site (3325782)                                                  |
 | Dependency advisories (10 packages)             | bun.lock                            | Fixed     | bun update, typescript-eslint 8.74.0, codemirror pins follow obsidian 1.16.0, bun.lock regenerated (57ca6dc) |
 | README placeholder text                         | README.md                           | Fixed     | TODO link renamed to Feature history                                                                         |
-| Build fails in a clean environment              | OpenOrCreateSettings.test.tsx:163   | Open      | Not reproduced locally; try a fresh clone with npm ci and npm test                                           |
 
 ## Out of Scope
 
@@ -45,5 +44,5 @@ A rescan of 0.5.4 cleared both blocking findings and left the warnings marked Op
   - Gained: each setting is described once, in the Preact settings UI. Implementing the API alongside it would describe every field twice, and the copies could drift.
   - Gained: the Preact UI keeps its per-command cards, inline validation, and import and export, with no rewrite into the declarative format.
   - Revisit when raising minAppVersion to 1.13. The declarative UI could then replace the Preact one rather than duplicate it.
-- The release-name and clean-build rows are not part of the source-code cleanup. They stay Open for separate work.
+- The clean-build finding is dropped: a clean environment builds.
 - Major upgrades the advisories do not need: TypeScript 7, vitest 5, jsdom 31, @testing-library/jest-dom 8.

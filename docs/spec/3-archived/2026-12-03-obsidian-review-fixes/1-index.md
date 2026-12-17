@@ -1,9 +1,13 @@
 ---
 created: 2026-12-03
-updated: 2026-12-04
+updated: 2026-12-17
 ---
 
 # Obsidian Review Fixes
+
+## Status
+
+Shipped 2026-12-04, in 0.5.6.
 
 Fixes for the Obsidian plugin review findings on 0.5.1, and the checks that confirm them.
 

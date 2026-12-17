@@ -45,7 +45,7 @@ Preact has no script hoisting, so swapping it in removes the finding at its sour
 
 ### Project
 
-- [2026-12-03-obsidian-review-fixes/2-requirements.md](../../2-active/2026-12-03-obsidian-review-fixes/2-requirements.md) - open when updating the blocking row, or checking which warnings another spec owns.
+- [2026-12-03-obsidian-review-fixes/2-requirements.md](../2026-12-03-obsidian-review-fixes/2-requirements.md) - open when updating the blocking row, or checking which warnings another spec owns.
 
 ### Architecture
 

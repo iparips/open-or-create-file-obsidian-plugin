@@ -8,7 +8,7 @@ updated: 2026-12-04
 Paste into a fresh session at the repo root.
 
 ```text
-Build the design in docs/spec/2-active/2026-12-03-obsidian-review-fixes/5-design-remaining-warnings.md: clear the Open source-code and dependency warnings from the 0.5.4 Obsidian review rescan.
+Build the design in docs/spec/3-archived/2026-12-03-obsidian-review-fixes/5-design-remaining-warnings.md: clear the Open source-code and dependency warnings from the 0.5.4 Obsidian review rescan.
 
 Read 2-requirements.md and the design up front; its Decisions section is settled. Commit per the design's Build Order, running bun run build after each. Read 3-acceptance-criteria.md once the code commits are in. As each row lands, set it to Fixed in 2-requirements.md with the commit hash.
 
