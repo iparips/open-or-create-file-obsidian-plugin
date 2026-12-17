@@ -2,13 +2,13 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import obsidianmd from 'eslint-plugin-obsidianmd'
 
 export default defineConfig([
-	globalIgnores(['node_modules/', 'main.js', 'src/main.js', 'version-bump.mjs']),
+	globalIgnores(['node_modules/', 'reports/', 'coverage/', 'main.js', 'src/main.js', 'version-bump.mjs']),
 	...obsidianmd.configs.recommended,
 	{
 		languageOptions: {
 			parserOptions: {
 				projectService: {
-					allowDefaultProject: ['eslint.config.mjs', 'vite.config.mts'],
+					allowDefaultProject: ['eslint.config.mjs', 'vite.config.mts', 'report.config.mjs'],
 				},
 			},
 		},

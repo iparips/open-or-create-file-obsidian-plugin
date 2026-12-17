@@ -63,3 +63,52 @@ jobs:
             main.js
             manifest.json
             styles.css
+
+  # The code health report beside the build, never blocking it: findings do not
+  # fail a run, and a step that fails shows as a warning, not a red build.
+  report:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    permissions:
+      contents: read
+
+    steps:
+      # Full history: the churn windows and hotspots count commits back to the first.
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Code health report
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            bun run report --base origin/main
+          else
+            bun run report
+          fi || echo "::warning title=Code health report::A report step failed; see the log and the code-health-report artifact."
+
+      # priorities.md on the run's summary page, readable without a download.
+      - name: Show the priorities
+        if: always()
+        run: |
+          if [[ -f reports/priorities.md ]]; then
+            cat reports/priorities.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Download the zip and open index.html from disk; it needs no server.
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-health-report
+          path: reports/
+          retention-days: 30
+          if-no-files-found: warn

@@ -14,7 +14,9 @@
 		"lint:fix": "eslint . --fix",
 		"format": "prettier --write . --log-level warn",
 		"test": "vitest run --reporter=verbose --no-watch",
-		"test:ci": "node_modules/.bin/vitest run --reporter=verbose --no-watch --run --reporter=hanging-process"
+		"test:ci": "node_modules/.bin/vitest run --reporter=verbose --no-watch --run --reporter=hanging-process",
+		"report": "bun node_modules/tyto-code-health/bin/tyto-code-health.mjs",
+		"report:branch": "bun run report --base origin/main"
 	},
 	"keywords": [],
 	"author": "Ilya Paripsa",
@@ -41,6 +43,7 @@
 		"tslib": "2.8.1",
 		"typescript": "6",
 		"typescript-eslint": "8.74.0",
+		"tyto-code-health": "github:iparips/tyto-code-health-js#0.1.0",
 		"vitest": "^4.1.12"
 	},
 	"overrides": {

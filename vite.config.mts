@@ -14,6 +14,13 @@ export default defineConfig({
 		globals: true,
 		passWithNoTests: true,
 		setupFiles: ['./src/testUtils/obsidianDomGlobals.ts'],
+		coverage: {
+			provider: 'v8',
+			// json feeds the code health report; html is the page it links to.
+			reporter: ['text-summary', 'json', 'html'],
+			include: ['src/**/*.{ts,tsx}'],
+			exclude: ['src/**/__tests__/**', 'src/testUtils/**', 'src/**/*.d.ts'],
+		},
 	},
 	optimizeDeps: {
 		exclude: ['obsidian'],

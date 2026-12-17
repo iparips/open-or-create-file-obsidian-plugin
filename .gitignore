@@ -31,3 +31,7 @@ data.json
 
 # Local install target, see .env.example
 .env
+
+# Code health report output, rewritten by every bun run report.
+reports/
+coverage/
