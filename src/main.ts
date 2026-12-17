@@ -39,7 +39,7 @@ export default class CreateOrOpenFilePlugin extends Plugin {
 	}
 
 	// When Obsidian Sync copies settings from another device
-	async onExternalSettingsChange() {
+	onExternalSettingsChange() {
 		this.debouncedReloadFn()
 	}
 

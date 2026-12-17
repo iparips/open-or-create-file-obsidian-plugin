@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest'
-import { PreviousNoteCandidatesFinder } from '../index'
+import { PreviousNoteCandidatesFinder } from '../previousNoteCandidatesFinder'
 import { TimeShiftParser } from '../../timeShift'
 import { formatInTimeZone } from 'date-fns-tz'
 

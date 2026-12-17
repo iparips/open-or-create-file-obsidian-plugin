@@ -94,7 +94,6 @@ export default defineConfig([
 		files: ['**/*.ts', '**/*.tsx'],
 		rules: {
 			'@typescript-eslint/no-unused-vars': ['error', { args: 'none' }],
-			'@typescript-eslint/ban-ts-comment': 'off',
 			'no-prototype-builtins': 'off',
 			'@typescript-eslint/no-empty-function': 'off',
 			// Static methods here are `this`-free helpers, passed to map and flatMap.
@@ -104,17 +103,17 @@ export default defineConfig([
 		},
 	},
 	{
-		// Code outside a package enters it through its index, which lists what it offers.
+		// Code outside a package, tests included, enters it through its index, which lists what it
+		// offers. Models are imported by path, and views through views/index.ts.
 		files: ['src/**/*.{ts,tsx}'],
-		ignores: TEST_FILES,
 		rules: {
 			'no-restricted-imports': [
 				'error',
 				{
 					patterns: [
 						{
-							regex: `^(\\.{1,2}/)+(${PACKAGES})/`,
-							message: "Import from the package's index.",
+							regex: `^(\\.{1,2}/)+(${PACKAGES})/(?!([^/]+/)*models/)(?!views$)`,
+							message: "Import from the package's index, a models file or the views index.",
 						},
 						{
 							regex: '^(\\.{1,2}/)*\\.{1,2}(/index)?$',
@@ -123,6 +122,23 @@ export default defineConfig([
 					],
 				},
 			],
+		},
+	},
+	{
+		// typescript-eslint's recommended settings, which obsidianmd's preset turns off or
+		// down to warn. Its no-misused-promises stays off: obsidianmd/no-misused-promises
+		// replaces it, and report.config.mjs records that in gates.
+		files: ['**/*.ts', '**/*.tsx'],
+		rules: {
+			'@typescript-eslint/ban-ts-comment': 'error',
+			'@typescript-eslint/no-explicit-any': 'error',
+			'@typescript-eslint/no-require-imports': 'error',
+			'@typescript-eslint/no-unused-expressions': [
+				'error',
+				{ allowShortCircuit: false, allowTaggedTemplates: false, allowTernary: false },
+			],
+			'@typescript-eslint/require-await': 'error',
+			'prefer-const': ['error', { destructuring: 'any', ignoreReadBeforeAssign: false }],
 		},
 	},
 	// A later no-restricted-syntax replaces an earlier one's options rather than
