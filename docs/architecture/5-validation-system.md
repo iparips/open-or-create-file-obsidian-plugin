@@ -6,7 +6,7 @@ Location: `src/settings/common/validation/`
 
 - `validateSettings.ts`: Top-level settings validation
 - `validateField.ts`: Field-level validation rules
-- `validationResult.ts`: Validation result wrapper
+- `SettingsValidationOutcome.ts`: Validation outcome wrapper
 - `validations.ts`: Reusable validation functions
 - `typeGuards.ts`: TypeScript type guards
 
@@ -21,9 +21,9 @@ Location: `src/settings/common/validation/`
 
 Rule-based validation with composable validators
 
-## ValidationResult API
+## SettingsValidationOutcome API
 
-The `ValidationResult` class provides a simple public API:
+The `SettingsValidationOutcome` class provides a simple public API:
 
 - `isValid: boolean` - Whether validation passed
 - `errors: ValidationError[]` - All validation errors

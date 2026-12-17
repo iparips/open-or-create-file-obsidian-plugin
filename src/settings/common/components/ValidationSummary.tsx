@@ -1,16 +1,16 @@
 import type { FunctionComponent } from 'preact'
-import type { ValidationResult } from '../validation/validationResult'
+import type { SettingsValidationOutcome } from '../validation/SettingsValidationOutcome'
 
 interface ErrorSummaryProps {
-	validationResult: ValidationResult
+	validationOutcome: SettingsValidationOutcome
 }
 
-export const ValidationSummary: FunctionComponent<ErrorSummaryProps> = ({ validationResult }) => {
-	if (validationResult.isValid) {
+export const ValidationSummary: FunctionComponent<ErrorSummaryProps> = ({ validationOutcome }) => {
+	if (validationOutcome.isValid) {
 		return null
 	}
 
-	return validationResult.fold(
+	return validationOutcome.fold(
 		() => null,
 		(errors) => (
 			<div className="error-summary" data-plugin="open-or-create-file">

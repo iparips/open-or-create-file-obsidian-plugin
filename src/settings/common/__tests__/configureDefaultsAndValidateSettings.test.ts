@@ -1,10 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { parseSettings } from '../parseSettings'
 import { DEFAULT_SETTINGS_JSON } from '../constants'
 import { validateSettings } from '../validation/validateSettings'
-import { ValidationResult } from '../validation/validationResult'
+import { SettingsValidationOutcome } from '../validation/SettingsValidationOutcome'
 import { Notice } from 'obsidian'
-import type { CreateOrOpenFilePluginSettingsJSON } from '../../../types'
+import type { CreateOrOpenFilePluginSettingsJSON, ValidationError } from '../../../types'
+import { CreateOrOpenFilePluginSettings } from '../../models/CreateOrOpenFilePluginSettings'
+import { aCommand } from '../../../testUtils/CommandConfigBuilder'
 
 vi.mock('obsidian', () => ({
 	Notice: vi.fn(),
@@ -14,28 +16,39 @@ vi.mock('../validation/validateSettings', () => ({
 	validateSettings: vi.fn(),
 }))
 
+const givenValidationOutcome = (
+	errors: ValidationError[],
+	settingsJSON: CreateOrOpenFilePluginSettingsJSON,
+) =>
+	vi.mocked(validateSettings).mockReturnValue(new SettingsValidationOutcome(errors, settingsJSON))
+
+const commandNameError = (commandIndex: number, message: string): ValidationError => ({
+	field: 'commandName',
+	fieldDisplayName: 'Command name',
+	message,
+	commandIndex,
+})
+
 describe('configureDefaultsAndValidateSettings', () => {
+	let consoleErrorSpy: MockInstance<typeof console.error>
+
 	beforeEach(() => {
 		vi.clearAllMocks()
+		consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+	})
+
+	afterEach(() => {
+		consoleErrorSpy.mockRestore()
 	})
 
 	describe('when read is successful', () => {
 		it('returns settings when settings are valid', async () => {
 			// Arrange
 			const validSettingsJSON: CreateOrOpenFilePluginSettingsJSON = {
-				openOrCreateCommandConfigs: [
-					{
-						commandName: 'Test Command',
-						templateFilePath: 'template.md',
-						destinationFolderPattern: 'folder',
-						fileNamePattern: 'file.md',
-						timeShift: '',
-						usePreviousNoteAsTemplate: false,
-					},
-				],
+				openOrCreateCommandConfigs: [aCommand().build()],
 			}
 			const loadData = vi.fn().mockResolvedValue(validSettingsJSON)
-			vi.mocked(validateSettings).mockReturnValue(new ValidationResult([], validSettingsJSON))
+			givenValidationOutcome([], validSettingsJSON)
 
 			// Act
 			const result = await parseSettings(loadData)
@@ -60,19 +73,9 @@ describe('configureDefaultsAndValidateSettings', () => {
 				],
 			}
 			const loadData = vi.fn().mockResolvedValue(settingsWithoutField)
-			const settingsWithDefaults = {
-				openOrCreateCommandConfigs: [
-					{
-						commandName: 'Test Command',
-						templateFilePath: 'template.md',
-						destinationFolderPattern: 'folder',
-						fileNamePattern: 'file.md',
-						timeShift: '',
-						usePreviousNoteAsTemplate: false,
-					},
-				],
-			}
-			vi.mocked(validateSettings).mockReturnValue(new ValidationResult([], settingsWithDefaults))
+			givenValidationOutcome([], {
+				openOrCreateCommandConfigs: [aCommand().withUsePreviousNoteAsTemplate(false).build()],
+			})
 
 			// Act
 			const result = await parseSettings(loadData)
@@ -84,7 +87,7 @@ describe('configureDefaultsAndValidateSettings', () => {
 		it('uses default settings when loaded settings are undefined', async () => {
 			// Arrange
 			const loadData = vi.fn().mockResolvedValue(undefined)
-			vi.mocked(validateSettings).mockReturnValue(new ValidationResult([], DEFAULT_SETTINGS_JSON))
+			givenValidationOutcome([], DEFAULT_SETTINGS_JSON)
 
 			// Act
 			const result = await parseSettings(loadData)
@@ -98,30 +101,10 @@ describe('configureDefaultsAndValidateSettings', () => {
 		it('returns default settings and logs an error when settings are invalid', async () => {
 			// Arrange
 			const invalidSettingsJSON: CreateOrOpenFilePluginSettingsJSON = {
-				openOrCreateCommandConfigs: [
-					{
-						commandName: '',
-						templateFilePath: '',
-						destinationFolderPattern: '',
-						fileNamePattern: '',
-						timeShift: '',
-						usePreviousNoteAsTemplate: false,
-					},
-				],
+				openOrCreateCommandConfigs: [aCommand().withCommandName('').build()],
 			}
 			const loadData = vi.fn().mockResolvedValue(invalidSettingsJSON)
-			const validationErrors = [
-				{
-					field: 'commandName',
-					fieldDisplayName: 'Command name',
-					message: 'Required',
-					commandIndex: 0,
-				},
-			]
-			vi.mocked(validateSettings).mockReturnValue(
-				new ValidationResult(validationErrors, invalidSettingsJSON),
-			)
-			const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+			givenValidationOutcome([commandNameError(0, 'Required')], invalidSettingsJSON)
 
 			// Act
 			const result = await parseSettings(loadData)
@@ -134,13 +117,12 @@ describe('configureDefaultsAndValidateSettings', () => {
 				'Command 1 - Command name: Required',
 			])
 			expect(Notice).toHaveBeenCalledWith('Settings file is invalid. Using defaults.')
-
-			consoleErrorSpy.mockRestore()
 		})
 
 		describe('when some commands are invalid', () => {
-			it('does return only valid commands and show targeted notice', async () => {
-				// Arrange
+			let parsedSettings: CreateOrOpenFilePluginSettings
+
+			beforeEach(async () => {
 				const settingsJSON: CreateOrOpenFilePluginSettingsJSON = {
 					openOrCreateCommandConfigs: [
 						{
@@ -151,34 +133,16 @@ describe('configureDefaultsAndValidateSettings', () => {
 							timeShift: '',
 							usePreviousNoteAsTemplate: false,
 						},
-						{
-							commandName: '',
-							templateFilePath: '',
-							destinationFolderPattern: '',
-							fileNamePattern: '',
-							timeShift: '',
-							usePreviousNoteAsTemplate: false,
-						},
+						aCommand().withCommandName('').build(),
 					],
 				}
 				const loadData = vi.fn().mockResolvedValue(settingsJSON)
-				const validationErrors = [
-					{
-						field: 'commandName',
-						fieldDisplayName: 'Command name',
-						message: 'This field is mandatory',
-						commandIndex: 1,
-					},
-				]
-				vi.mocked(validateSettings).mockReturnValue(
-					new ValidationResult(validationErrors, settingsJSON),
-				)
+				givenValidationOutcome([commandNameError(1, 'This field is mandatory')], settingsJSON)
+				parsedSettings = await parseSettings(loadData)
+			})
 
-				// Act
-				const result = await parseSettings(loadData)
-
-				// Assert
-				expect(result.getOpenOrCreateCommandConfigs()).toEqual([
+			it('does return only valid commands', () => {
+				expect(parsedSettings.getOpenOrCreateCommandConfigs()).toEqual([
 					{
 						commandName: 'Valid Command',
 						templateFilePath: '',
@@ -188,6 +152,9 @@ describe('configureDefaultsAndValidateSettings', () => {
 						usePreviousNoteAsTemplate: false,
 					},
 				])
+			})
+
+			it('does show targeted notice', () => {
 				expect(Notice).toHaveBeenCalledWith('1 invalid command(s) removed. Valid commands loaded.')
 			})
 		})
@@ -196,28 +163,12 @@ describe('configureDefaultsAndValidateSettings', () => {
 			it('does return default settings and show "Using defaults" notice', async () => {
 				// Arrange
 				const loadData = vi.fn().mockResolvedValue({
-					openOrCreateCommandConfigs: [
-						{
-							commandName: 'Valid Command',
-							templateFilePath: '',
-							destinationFolderPattern: 'folder',
-							fileNamePattern: 'file.md',
-							timeShift: '',
-							usePreviousNoteAsTemplate: false,
-						},
-					],
+					openOrCreateCommandConfigs: [aCommand().build()],
 				})
 				const rootError = [
-					{
-						field: 'root',
-						fieldDisplayName: 'Settings',
-						message: 'Invalid data format',
-					},
+					{ field: 'root', fieldDisplayName: 'Settings', message: 'Invalid data format' },
 				]
-				vi.mocked(validateSettings).mockReturnValue(
-					new ValidationResult(rootError, { openOrCreateCommandConfigs: [] }),
-				)
-				const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+				givenValidationOutcome(rootError, { openOrCreateCommandConfigs: [] })
 
 				// Act
 				const result = await parseSettings(loadData)
@@ -227,8 +178,6 @@ describe('configureDefaultsAndValidateSettings', () => {
 					DEFAULT_SETTINGS_JSON.openOrCreateCommandConfigs,
 				)
 				expect(Notice).toHaveBeenCalledWith('Settings file is invalid. Using defaults.')
-
-				consoleErrorSpy.mockRestore()
 			})
 		})
 	})
@@ -238,7 +187,6 @@ describe('configureDefaultsAndValidateSettings', () => {
 			// Arrange
 			const error = new Error('Failed to read file')
 			const loadData = vi.fn().mockRejectedValue(error)
-			const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
 			// Act
 			const result = await parseSettings(loadData)
@@ -249,8 +197,6 @@ describe('configureDefaultsAndValidateSettings', () => {
 			)
 			expect(consoleErrorSpy).toHaveBeenCalledWith('[Settings] Error loading settings:', error)
 			expect(Notice).toHaveBeenCalledWith('Failed to load settings. Using defaults.')
-
-			consoleErrorSpy.mockRestore()
 		})
 	})
 })

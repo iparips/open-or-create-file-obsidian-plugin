@@ -3,11 +3,8 @@ import type { FunctionComponent } from 'preact'
 import type { OpenOrCreateCommandConfig, ValidationError } from '../../../types'
 import { SettingInput } from '../../common/components/SettingInput'
 import { SettingToggle } from '../../common/components/SettingToggle'
-import {
-	validateField,
-	VALIDATIONS,
-	type ValidationRule,
-} from '../../common/validation/validateField'
+import { validateField, type ValidationRule } from '../../common/validation/validateField'
+import { PATTERN_FIELDS, TIME_SHIFT_FIELD, type CommandTextFieldSpec } from './commandTextFields'
 
 interface ValidationErrors {
 	commandName?: string
@@ -34,17 +31,8 @@ export const CommandCard: FunctionComponent<CommandCardProps> = ({
 }) => {
 	const [localValidationErrors, setLocalValidationErrors] = useState<ValidationErrors>({})
 
-	// Merge prop validation errors with local validation errors for display
-	const propErrors: ValidationErrors = {}
-	propValidationErrors.forEach((error) => {
-		// Only add errors for fields that can have string validation errors
-		if (error.field in localValidationErrors) {
-			propErrors[error.field as keyof ValidationErrors] = error.message
-		}
-	})
-
 	// Local errors take precedence over prop errors
-	const displayErrors = { ...propErrors, ...localValidationErrors }
+	const displayErrors = mergeDisplayErrors(propValidationErrors, localValidationErrors)
 
 	const validate = (
 		field: keyof OpenOrCreateCommandConfig,
@@ -55,50 +43,29 @@ export const CommandCard: FunctionComponent<CommandCardProps> = ({
 		setLocalValidationErrors((prev: ValidationErrors) => ({ ...prev, [field]: errorMessage }))
 	}
 
+	const renderTextField = ({
+		field,
+		name,
+		description,
+		placeholder,
+		rules,
+	}: CommandTextFieldSpec) => (
+		<SettingInput
+			key={field}
+			name={name}
+			description={description}
+			placeholder={placeholder}
+			value={command[field]}
+			onChange={(value) => onUpdate(index, field, value)}
+			onBlur={(value) => validate(field, value, rules)}
+			error={displayErrors[field]}
+		/>
+	)
+
 	return (
 		<div className="command-container" data-plugin="open-or-create-file">
 			<div className="settings-grid">
-				<SettingInput
-					name="Command name"
-					description="The name will appear in Obsidian command palette"
-					placeholder="Enter command name"
-					value={command.commandName}
-					onChange={(value) => onUpdate(index, 'commandName', value)}
-					onBlur={(value) => validate('commandName', value, [VALIDATIONS.required])}
-					error={displayErrors.commandName}
-				/>
-
-				<SettingInput
-					name="Destination folder"
-					description="Path / pattern for destination folder"
-					placeholder="01 - Journal/Weekly/Week-{week}"
-					value={command.destinationFolderPattern}
-					onChange={(value) => onUpdate(index, 'destinationFolderPattern', value)}
-					onBlur={(value) => validate('destinationFolderPattern', value, [VALIDATIONS.required])}
-					error={displayErrors.destinationFolderPattern}
-				/>
-
-				<SettingInput
-					name="File name"
-					description="Path / pattern for the file name"
-					placeholder="shopping-list.md"
-					value={command.fileNamePattern}
-					onChange={(value) => onUpdate(index, 'fileNamePattern', value)}
-					onBlur={(value) =>
-						validate('fileNamePattern', value, [VALIDATIONS.requiredAndEndsWithMd])
-					}
-					error={displayErrors.fileNamePattern}
-				/>
-
-				<SettingInput
-					name="Template file"
-					description="Optional path to the template file"
-					placeholder="00 - Meta/Templates/shopping-list-template.md"
-					value={command.templateFilePath}
-					onChange={(value) => onUpdate(index, 'templateFilePath', value)}
-					onBlur={(value) => validate('templateFilePath', value, [VALIDATIONS.endsWithMd])}
-					error={displayErrors.templateFilePath}
-				/>
+				{PATTERN_FIELDS.map(renderTextField)}
 
 				<SettingToggle
 					name="Use previous note as template"
@@ -107,15 +74,7 @@ export const CommandCard: FunctionComponent<CommandCardProps> = ({
 					onChange={(value) => onUpdate(index, 'usePreviousNoteAsTemplate', value)}
 				/>
 
-				<SettingInput
-					name="Time shift"
-					description="Optional time shift (e.g., '+1 day', '-1 week', '+2 months')"
-					placeholder=""
-					value={command.timeShift}
-					onChange={(value) => onUpdate(index, 'timeShift', value)}
-					onBlur={(value) => validate('timeShift', value, [VALIDATIONS.timeShift])}
-					error={displayErrors.timeShift}
-				/>
+				{renderTextField(TIME_SHIFT_FIELD)}
 			</div>
 
 			<div className="command-footer">
@@ -125,4 +84,20 @@ export const CommandCard: FunctionComponent<CommandCardProps> = ({
 			</div>
 		</div>
 	)
+}
+
+// Merge prop validation errors with local validation errors for display
+const mergeDisplayErrors = (
+	propValidationErrors: ValidationError[],
+	localValidationErrors: ValidationErrors,
+): ValidationErrors => {
+	const propErrors: ValidationErrors = {}
+	propValidationErrors.forEach((error) => {
+		// Only add errors for fields that can have string validation errors
+		if (error.field in localValidationErrors) {
+			propErrors[error.field as keyof ValidationErrors] = error.message
+		}
+	})
+
+	return { ...propErrors, ...localValidationErrors }
 }

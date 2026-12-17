@@ -9,18 +9,18 @@ import { CreateOrOpenFilePluginSettings } from '../../models/CreateOrOpenFilePlu
 
 interface SettingsComponentProps {
 	settings: CreateOrOpenFilePluginSettings
-	saveSettingsAndRegisterCommands: (newSettings: CreateOrOpenFilePluginSettings) => Promise<void>
+	saveSettingsAndRegisterCommandsFn: (newSettings: CreateOrOpenFilePluginSettings) => Promise<void>
 	settingsEvents: Events
 }
 
 export const SettingsLayout: FunctionComponent<SettingsComponentProps> = ({
 	settings: initialSettings,
-	saveSettingsAndRegisterCommands,
+	saveSettingsAndRegisterCommandsFn,
 	settingsEvents,
 }) => {
-	const { settings, updateSettingsAndTriggerValidation, validationResult } = useSettings({
+	const { settings, updateSettingsAndTriggerValidationFn, validationOutcome } = useSettings({
 		initialSettings,
-		saveSettingsAndRegisterCommands,
+		saveSettingsAndRegisterCommandsFn,
 		settingsEvents,
 	})
 
@@ -28,13 +28,13 @@ export const SettingsLayout: FunctionComponent<SettingsComponentProps> = ({
 		<div className="plugin-settings" data-plugin="open-or-create-file">
 			<ActionsHeader
 				settings={settings}
-				updateSettingsAndTriggerValidation={updateSettingsAndTriggerValidation}
+				updateSettingsAndTriggerValidationFn={updateSettingsAndTriggerValidationFn}
 			/>
-			<ValidationSummary validationResult={validationResult} />
+			<ValidationSummary validationOutcome={validationOutcome} />
 			<OpenOrCreateSettings
 				settings={settings}
-				updateSettingsAndTriggerValidation={updateSettingsAndTriggerValidation}
-				validationResult={validationResult}
+				updateSettingsAndTriggerValidationFn={updateSettingsAndTriggerValidationFn}
+				validationOutcome={validationOutcome}
 			/>
 		</div>
 	)

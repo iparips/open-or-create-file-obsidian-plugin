@@ -55,7 +55,7 @@ Returns:
 
 - `settings`: Current settings state
 - `updateSettings`: Single function that updates, validates, and saves settings
-- `validationResult`: Current validation state
+- `validationOutcome`: Current validation state
 
 Benefits:
 

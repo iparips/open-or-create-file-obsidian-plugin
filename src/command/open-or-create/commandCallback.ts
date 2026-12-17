@@ -1,16 +1,12 @@
 import { Notice } from 'obsidian'
-import { NoteCreator } from '../../notes/noteCreator'
-import { ObsidianAdapter } from '../../notes/obsidianAdapter'
+import { NoteCreator, ObsidianAdapter } from '../../notes'
 import { OpenOrCreateCommandConfig } from '../../types'
 import { PathSegmentBuilder } from './pathSegmentBuilder'
 import { PreviousNoteCandidatesFinder } from './previous-note-candidate-finder'
 import { TimeShift, TimeShiftParser } from './timeShift'
 
-function buildNoteFilePath(
-	destinationFolderPattern: string,
-	fileNamePattern: string,
-	timeShift?: TimeShift,
-) {
+function buildNoteFilePath(commandConfig: OpenOrCreateCommandConfig, timeShift?: TimeShift) {
+	const { destinationFolderPattern, fileNamePattern } = commandConfig
 	const now = new Date()
 	const destinationFolder = PathSegmentBuilder.build(destinationFolderPattern, now, timeShift)
 	const fileName = PathSegmentBuilder.build(fileNamePattern, now, timeShift)
@@ -19,12 +15,11 @@ function buildNoteFilePath(
 
 function resolveTemplatePath(
 	obsidianAdapter: ObsidianAdapter,
-	destinationFolderPattern: string,
-	fileNamePattern: string,
-	templateFilePath: string | undefined,
-	usePreviousNoteAsTemplate: boolean,
+	commandConfig: OpenOrCreateCommandConfig,
 	commandTimeShift?: TimeShift,
 ): string | undefined {
+	const { destinationFolderPattern, fileNamePattern, templateFilePath, usePreviousNoteAsTemplate } =
+		commandConfig
 	if (!usePreviousNoteAsTemplate) {
 		return templateFilePath
 	}
@@ -42,28 +37,13 @@ export function createOrOpenFileCommandCallback(
 	commandConfig: OpenOrCreateCommandConfig,
 ) {
 	return async () => {
-		const {
-			destinationFolderPattern,
-			fileNamePattern,
-			timeShift,
-			templateFilePath,
-			usePreviousNoteAsTemplate,
-		} = commandConfig
+		const parsedTimeShift = TimeShiftParser.parse(commandConfig.timeShift)
 
-		const parsedTimeShift = TimeShiftParser.parse(timeShift)
-
-		const noteFilePath = buildNoteFilePath(
-			destinationFolderPattern,
-			fileNamePattern,
-			parsedTimeShift,
-		)
+		const noteFilePath = buildNoteFilePath(commandConfig, parsedTimeShift)
 
 		const effectiveTemplatePath = resolveTemplatePath(
 			obsidianAdapter,
-			destinationFolderPattern,
-			fileNamePattern,
-			templateFilePath,
-			usePreviousNoteAsTemplate ?? false,
+			commandConfig,
 			parsedTimeShift,
 		)
 

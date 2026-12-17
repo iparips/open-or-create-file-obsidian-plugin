@@ -7,12 +7,12 @@ import { parseSettings } from '../parseSettings'
 
 interface ActionsHeaderProps {
 	settings: CreateOrOpenFilePluginSettings
-	updateSettingsAndTriggerValidation: (settings: CreateOrOpenFilePluginSettings) => Promise<void>
+	updateSettingsAndTriggerValidationFn: (settings: CreateOrOpenFilePluginSettings) => Promise<void>
 }
 
 export const ActionsHeader: FunctionComponent<ActionsHeaderProps> = ({
 	settings,
-	updateSettingsAndTriggerValidation,
+	updateSettingsAndTriggerValidationFn,
 }) => {
 	const exportSettings = (): void => {
 		const dataStr: string = JSON.stringify(settings.toJSON(), null, 2)
@@ -28,7 +28,7 @@ export const ActionsHeader: FunctionComponent<ActionsHeaderProps> = ({
 
 			// Only update if validation passed (parseSettings returns DEFAULT on failure)
 			if (!isDefault(settings)) {
-				await updateSettingsAndTriggerValidation(settings)
+				await updateSettingsAndTriggerValidationFn(settings)
 			}
 		})
 	}

@@ -67,7 +67,7 @@ Then either group those sections using blank lines
 
 ## Mocking
 
-- Use actual class instances for mocks when possible instead of plain objects (e.g., `new ValidationResult([])` instead of `{ isValid: true, errors: [] }`)
+- Use actual class instances for mocks when possible instead of plain objects (e.g., `new SettingsValidationOutcome([])` instead of `{ isValid: true, errors: [] }`)
 - This ensures type safety and prevents missing methods
 - Mock external dependencies at the module level using `vi.mock()`
 - Use `vi.mocked()` to get typed mock functions for better autocomplete

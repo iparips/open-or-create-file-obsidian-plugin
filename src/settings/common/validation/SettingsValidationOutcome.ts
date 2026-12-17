@@ -2,7 +2,7 @@ import type { ValidationError, CreateOrOpenFilePluginSettingsJSON } from '../../
 import { ValidationErrors } from './ValidationErrors'
 import { CreateOrOpenFilePluginSettings } from '../../models/CreateOrOpenFilePluginSettings'
 
-export class ValidationResult {
+export class SettingsValidationOutcome {
 	public readonly isValid: boolean
 	public readonly errors: ValidationError[]
 	public readonly settings: CreateOrOpenFilePluginSettings
@@ -14,14 +14,14 @@ export class ValidationResult {
 	}
 
 	fold<T>(
-		successCallback: (validSettings: CreateOrOpenFilePluginSettings) => T,
-		failCallback: (errors: ValidationErrors) => T,
+		successFn: (validSettings: CreateOrOpenFilePluginSettings) => T,
+		failFn: (errors: ValidationErrors) => T,
 	): T {
 		if (this.isValid) {
-			return successCallback(this.settings)
+			return successFn(this.settings)
 		} else {
 			const validationErrors = new ValidationErrors(this.errors)
-			return failCallback(validationErrors)
+			return failFn(validationErrors)
 		}
 	}
 

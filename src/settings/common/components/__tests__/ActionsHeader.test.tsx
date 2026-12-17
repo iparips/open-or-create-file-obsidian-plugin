@@ -5,7 +5,8 @@ import { saveAs } from 'file-saver'
 import { Notice } from 'obsidian'
 import { ActionsHeader } from '../ActionsHeader'
 import type { CreateOrOpenFilePluginSettings } from '../../../models/CreateOrOpenFilePluginSettings'
-import { aCommand, aSettings } from '../../../../testUtils/builders'
+import { aCommand } from '../../../../testUtils/CommandConfigBuilder'
+import { aSettings } from '../../../../testUtils/SettingsBuilder'
 
 const platform = vi.hoisted(() => ({ isMobile: false }))
 
@@ -38,7 +39,7 @@ describe('ActionsHeader', () => {
 		render(
 			<ActionsHeader
 				settings={mockSettings}
-				updateSettingsAndTriggerValidation={mockOnSettingsImported}
+				updateSettingsAndTriggerValidationFn={mockOnSettingsImported}
 			/>,
 		)
 
@@ -53,7 +54,7 @@ describe('ActionsHeader', () => {
 			render(
 				<ActionsHeader
 					settings={mockSettings}
-					updateSettingsAndTriggerValidation={mockOnSettingsImported}
+					updateSettingsAndTriggerValidationFn={mockOnSettingsImported}
 				/>,
 			)
 
@@ -68,7 +69,7 @@ describe('ActionsHeader', () => {
 			render(
 				<ActionsHeader
 					settings={mockSettings}
-					updateSettingsAndTriggerValidation={mockOnSettingsImported}
+					updateSettingsAndTriggerValidationFn={mockOnSettingsImported}
 				/>,
 			)
 
@@ -88,7 +89,7 @@ describe('ActionsHeader', () => {
 			render(
 				<ActionsHeader
 					settings={mockSettings}
-					updateSettingsAndTriggerValidation={mockOnSettingsImported}
+					updateSettingsAndTriggerValidationFn={mockOnSettingsImported}
 				/>,
 			)
 			await userEvent.setup().click(screen.getByText('Import settings'))
