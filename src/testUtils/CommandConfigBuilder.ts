@@ -1,6 +1,6 @@
 import type { OpenOrCreateCommandConfig } from '../types'
 
-export class CommandConfigBuilder {
+class CommandConfigBuilder {
 	private config: OpenOrCreateCommandConfig = {
 		commandName: 'Test Command',
 		templateFilePath: 'template.md',

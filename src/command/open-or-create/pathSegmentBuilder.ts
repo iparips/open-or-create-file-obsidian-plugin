@@ -4,7 +4,7 @@ import { TimeShift, TimeShiftUnit } from './timeShift'
 /**
  * Available pattern placeholder units
  */
-export const PATTERN_UNITS = {
+const PATTERN_UNITS = {
 	YEAR: 'year',
 	MONTH: 'month',
 	DAY: 'day',

@@ -2,7 +2,7 @@ import type { OpenOrCreateCommandConfig } from '../types'
 import { CreateOrOpenFilePluginSettings } from '../settings/models/CreateOrOpenFilePluginSettings'
 import { OpenOrCreateCommandConfiguration } from '../settings/models/OpenOrCreateCommandConfiguration'
 
-export class SettingsBuilder {
+class SettingsBuilder {
 	private commands: OpenOrCreateCommandConfig[] = []
 
 	withCommand(command: OpenOrCreateCommandConfig): this {

@@ -12,7 +12,7 @@ interface FieldRules {
 	rules: ValidationRule[]
 }
 
-export interface FieldValidation extends FieldRules {
+interface FieldValidation extends FieldRules {
 	value: string | undefined
 }
 
