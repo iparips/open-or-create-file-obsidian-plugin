@@ -1,62 +1,44 @@
 import type { OpenOrCreateCommandConfig, ValidationError } from '../../../types'
 import { validateField, VALIDATIONS, type ValidationRule } from './validateField'
 import { isCommandSettings, isImportedSettings } from './typeGuards'
-import { ValidationResult } from './validationResult'
+import { SettingsValidationOutcome } from './SettingsValidationOutcome'
 
-export interface FieldValidation {
-	field: keyof OpenOrCreateCommandConfig
+type ValidatedField =
+	'commandName' | 'templateFilePath' | 'destinationFolderPattern' | 'fileNamePattern' | 'timeShift'
+
+interface FieldRules {
+	field: ValidatedField
 	fieldDisplayName: string
-	value: string | undefined
 	rules: ValidationRule[]
 }
 
-const buildFieldValidations = (command: OpenOrCreateCommandConfig): FieldValidation[] => {
-	return [
-		{
-			field: 'commandName',
-			fieldDisplayName: 'Command name',
-			value: command.commandName,
-			rules: [VALIDATIONS.required],
-		},
-		{
-			field: 'templateFilePath',
-			fieldDisplayName: 'Template file',
-			value: command.templateFilePath,
-			rules: [VALIDATIONS.endsWithMd],
-		},
-		{
-			field: 'destinationFolderPattern',
-			fieldDisplayName: 'Destination folder',
-			value: command.destinationFolderPattern,
-			rules: [VALIDATIONS.required],
-		},
-		{
-			field: 'fileNamePattern',
-			fieldDisplayName: 'File name',
-			value: command.fileNamePattern,
-			rules: [VALIDATIONS.requiredAndEndsWithMd],
-		},
-		{
-			field: 'timeShift',
-			fieldDisplayName: 'Time shift',
-			value: command.timeShift,
-			rules: [VALIDATIONS.timeShift],
-		},
-	]
+export interface FieldValidation extends FieldRules {
+	value: string | undefined
 }
 
-const validateCommand = (command: unknown, index: number): ValidationError[] => {
-	if (!isCommandSettings(command)) {
-		return [
-			{
-				field: 'command',
-				fieldDisplayName: 'Command',
-				message: 'Invalid object or field types',
-				commandIndex: index,
-			},
-		]
-	}
+const FIELD_RULES: FieldRules[] = [
+	{ field: 'commandName', fieldDisplayName: 'Command name', rules: [VALIDATIONS.required] },
+	{ field: 'templateFilePath', fieldDisplayName: 'Template file', rules: [VALIDATIONS.endsWithMd] },
+	{
+		field: 'destinationFolderPattern',
+		fieldDisplayName: 'Destination folder',
+		rules: [VALIDATIONS.required],
+	},
+	{
+		field: 'fileNamePattern',
+		fieldDisplayName: 'File name',
+		rules: [VALIDATIONS.requiredAndEndsWithMd],
+	},
+	{ field: 'timeShift', fieldDisplayName: 'Time shift', rules: [VALIDATIONS.timeShift] },
+]
 
+const buildFieldValidations = (command: OpenOrCreateCommandConfig): FieldValidation[] =>
+	FIELD_RULES.map((fieldRules) => ({ ...fieldRules, value: command[fieldRules.field] }))
+
+const validateCommandFields = (
+	command: OpenOrCreateCommandConfig,
+	index: number,
+): ValidationError[] => {
 	const fieldValidations = buildFieldValidations(command)
 
 	const errors: ValidationError[] = []
@@ -75,9 +57,24 @@ const validateCommand = (command: unknown, index: number): ValidationError[] => 
 	return errors
 }
 
-export const validateSettings = (data: unknown): ValidationResult => {
+const validateCommand = (command: unknown, index: number): ValidationError[] => {
+	if (!isCommandSettings(command)) {
+		return [
+			{
+				field: 'command',
+				fieldDisplayName: 'Command',
+				message: 'Invalid object or field types',
+				commandIndex: index,
+			},
+		]
+	}
+
+	return validateCommandFields(command, index)
+}
+
+export const validateSettings = (data: unknown): SettingsValidationOutcome => {
 	if (!isImportedSettings(data)) {
-		return new ValidationResult(
+		return new SettingsValidationOutcome(
 			[{ field: 'root', fieldDisplayName: 'Settings', message: 'Invalid data format' }],
 			{ openOrCreateCommandConfigs: [] },
 		)
@@ -85,5 +82,5 @@ export const validateSettings = (data: unknown): ValidationResult => {
 	const errors = data.openOrCreateCommandConfigs.flatMap((command, index) =>
 		validateCommand(command, index),
 	)
-	return new ValidationResult(errors, data)
+	return new SettingsValidationOutcome(errors, data)
 }

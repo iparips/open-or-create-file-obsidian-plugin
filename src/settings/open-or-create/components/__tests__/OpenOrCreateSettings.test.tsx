@@ -4,26 +4,24 @@ import userEvent from '@testing-library/user-event'
 import { OpenOrCreateSettings } from '../OpenOrCreateSettings'
 import type { OpenOrCreateCommandConfig } from '../../../../types'
 import { CreateOrOpenFilePluginSettings } from '../../../models/CreateOrOpenFilePluginSettings'
-import { ValidationResult } from '../../../common/validation/validationResult'
-import { aCommand, aSettings } from '../../../../testUtils/builders'
+import { SettingsValidationOutcome } from '../../../common/validation/SettingsValidationOutcome'
+import { aCommand } from '../../../../testUtils/CommandConfigBuilder'
+import { aSettings } from '../../../../testUtils/SettingsBuilder'
 
 // Mock child components to isolate tests
 vi.mock('../../../common/components/ValidationSummary', () => ({
 	ValidationSummary: () => <div data-testid="validation-summary" />,
 }))
 
+interface MockCommandCardProps {
+	command: OpenOrCreateCommandConfig
+	index: number
+	onUpdate: (index: number, field: keyof OpenOrCreateCommandConfig, value: string) => void
+	onDelete: (index: number) => void
+}
+
 vi.mock('../CommandCard', () => ({
-	CommandCard: ({
-		command,
-		index,
-		onUpdate,
-		onDelete,
-	}: {
-		command: OpenOrCreateCommandConfig
-		index: number
-		onUpdate: (index: number, field: keyof OpenOrCreateCommandConfig, value: string) => void
-		onDelete: (index: number) => void
-	}) => (
+	CommandCard: ({ command, index, onUpdate, onDelete }: MockCommandCardProps) => (
 		<div data-testid={`command-card-${index}`}>
 			<input
 				data-testid={`command-name-${index}`}
@@ -40,7 +38,7 @@ vi.mock('../CommandCard', () => ({
 describe('OpenOrCreateSettings', () => {
 	const mockUpdateSettings = vi.fn<(settings: CreateOrOpenFilePluginSettings) => Promise<void>>()
 	let mockSettings: CreateOrOpenFilePluginSettings
-	let mockValidationResult: ValidationResult
+	let mockValidationOutcome: SettingsValidationOutcome
 
 	beforeEach(() => {
 		vi.clearAllMocks()
@@ -48,56 +46,52 @@ describe('OpenOrCreateSettings', () => {
 			.withCommand(aCommand().withCommandName('Test Command 1').build())
 			.build()
 		const settingsJSON = mockSettings.toJSON()
-		mockValidationResult = new ValidationResult([], settingsJSON)
+		mockValidationOutcome = new SettingsValidationOutcome([], settingsJSON)
 	})
 
 	afterEach(() => {
 		cleanup()
 	})
 
-	it('renders command cards for each command', () => {
+	const renderSettings = (settings: CreateOrOpenFilePluginSettings = mockSettings) =>
 		render(
 			<OpenOrCreateSettings
-				settings={mockSettings}
-				updateSettingsAndTriggerValidation={mockUpdateSettings}
-				validationResult={mockValidationResult}
+				settings={settings}
+				updateSettingsAndTriggerValidationFn={mockUpdateSettings}
+				validationOutcome={mockValidationOutcome}
 			/>,
 		)
+
+	const getSavedCommandConfigs = () =>
+		mockUpdateSettings.mock.calls[0][0].toJSON().openOrCreateCommandConfigs
+
+	it('renders command cards for each command', () => {
+		renderSettings()
 
 		expect(screen.getByTestId('command-card-0')).toBeDefined()
 		expect(screen.getByDisplayValue('Test Command 1')).toBeDefined()
 	})
 
 	it('renders add command button', () => {
-		render(
-			<OpenOrCreateSettings
-				settings={mockSettings}
-				updateSettingsAndTriggerValidation={mockUpdateSettings}
-				validationResult={mockValidationResult}
-			/>,
-		)
+		renderSettings()
 
 		expect(screen.getByText('Add command')).toBeDefined()
 	})
 
 	describe('addCommand', () => {
-		it('adds new command with default values at the beginning', async () => {
+		beforeEach(async () => {
 			const user = userEvent.setup()
-
-			render(
-				<OpenOrCreateSettings
-					settings={mockSettings}
-					updateSettingsAndTriggerValidation={mockUpdateSettings}
-					validationResult={mockValidationResult}
-				/>,
-			)
-
+			renderSettings()
 			await user.click(screen.getByText('Add command'))
+		})
 
-			const calls = mockUpdateSettings.mock.calls
-			expect(calls.length).toBe(1)
+		it('saves the settings once', () => {
+			expect(mockUpdateSettings).toHaveBeenCalledTimes(1)
+		})
+
+		it('adds new command with default values at the beginning', () => {
 			// Verify openOrCreateCommandConfigs (commandConfigs is for backward compatibility)
-			expect(calls[0][0].toJSON().openOrCreateCommandConfigs).toEqual([
+			expect(getSavedCommandConfigs()).toEqual([
 				{
 					commandName: '',
 					templateFilePath: '',
@@ -122,21 +116,14 @@ describe('OpenOrCreateSettings', () => {
 		it('calls updateSettings when command field changes', async () => {
 			const user = userEvent.setup()
 
-			render(
-				<OpenOrCreateSettings
-					settings={mockSettings}
-					updateSettingsAndTriggerValidation={mockUpdateSettings}
-					validationResult={mockValidationResult}
-				/>,
-			)
+			renderSettings()
 
 			const input = screen.getByTestId('command-name-0')
 			await user.type(input, 'X')
 
-			const calls = mockUpdateSettings.mock.calls
-			expect(calls.length).toBe(1)
+			expect(mockUpdateSettings).toHaveBeenCalledTimes(1)
 			// Verify openOrCreateCommandConfigs (commandConfigs is for backward compatibility)
-			expect(calls[0][0].toJSON().openOrCreateCommandConfigs).toEqual([
+			expect(getSavedCommandConfigs()).toEqual([
 				{
 					commandName: 'Test Command 1X',
 					templateFilePath: 'template.md',
@@ -150,29 +137,23 @@ describe('OpenOrCreateSettings', () => {
 	})
 
 	describe('deleteCommand', () => {
+		const settingsWithMultiple = aSettings()
+			.withCommands([
+				aCommand().withCommandName('Command 1').withFileName('file1.md').build(),
+				aCommand().withCommandName('Command 2').withFileName('file2.md').build(),
+			])
+			.build()
+
 		it('removes correct command when multiple exist', async () => {
 			const user = userEvent.setup()
-			const settingsWithMultiple = aSettings()
-				.withCommands([
-					aCommand().withCommandName('Command 1').withFileName('file1.md').build(),
-					aCommand().withCommandName('Command 2').withFileName('file2.md').build(),
-				])
-				.build()
 
-			render(
-				<OpenOrCreateSettings
-					settings={settingsWithMultiple}
-					updateSettingsAndTriggerValidation={mockUpdateSettings}
-					validationResult={mockValidationResult}
-				/>,
-			)
+			renderSettings(settingsWithMultiple)
 
 			await user.click(screen.getByTestId('delete-0'))
 
-			const calls = mockUpdateSettings.mock.calls
-			expect(calls.length).toBe(1)
+			expect(mockUpdateSettings).toHaveBeenCalledTimes(1)
 			// Verify openOrCreateCommandConfigs (commandConfigs is for backward compatibility)
-			expect(calls[0][0].toJSON().openOrCreateCommandConfigs).toEqual([
+			expect(getSavedCommandConfigs()).toEqual([
 				{
 					commandName: 'Command 2',
 					templateFilePath: 'template.md',

@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EventRef, Events } from 'obsidian'
 import { SettingsLayout } from '../SettingsLayout'
 import type { CreateOrOpenFilePluginSettings } from '../../../models/CreateOrOpenFilePluginSettings'
-import { aCommand, aSettings } from '../../../../testUtils/builders'
+import { aCommand } from '../../../../testUtils/CommandConfigBuilder'
+import { aSettings } from '../../../../testUtils/SettingsBuilder'
 
 const createMockEvents = (): Events => {
 	const partial: Partial<Events> = {
@@ -38,7 +39,7 @@ describe('SettingsComponent', () => {
 		render(
 			<SettingsLayout
 				settings={mockSettings}
-				saveSettingsAndRegisterCommands={mockUpdatePluginSettings}
+				saveSettingsAndRegisterCommandsFn={mockUpdatePluginSettings}
 				settingsEvents={mockSettingsEvents}
 			/>,
 		)

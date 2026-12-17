@@ -58,31 +58,36 @@ function buildSettingsFromValidCommands(
 }
 
 export async function parseSettings(
-	loadData: () => Promise<CreateOrOpenFilePluginSettingsJSON>,
+	loadDataFn: () => Promise<CreateOrOpenFilePluginSettingsJSON>,
 ): Promise<CreateOrOpenFilePluginSettings> {
 	try {
-		const data = await loadData()
+		const data = await loadDataFn()
 		const settingsJSON = migrateAndApplyDefaults(data)
-		const validationResult = validateSettings(settingsJSON)
+		const validationOutcome = validateSettings(settingsJSON)
 
-		return validationResult.fold(
+		return validationOutcome.fold(
 			(validSettings) => validSettings,
-			(errors) => {
-				const partial = buildSettingsFromValidCommands(errors, settingsJSON)
-				if (partial !== null) {
-					const originalCount = settingsJSON.openOrCreateCommandConfigs.length
-					const removedCount = originalCount - partial.getOpenOrCreateCommandConfigs().length
-					new Notice(`${removedCount} invalid command(s) removed. Valid commands loaded.`)
-					return partial
-				}
-				console.error('[Settings] Invalid settings:', errors.getErrorSummary())
-				new Notice('Settings file is invalid. Using defaults.')
-				return CreateOrOpenFilePluginSettings.DEFAULT
-			},
+			(errors) => recoverFromInvalidSettings(errors, settingsJSON),
 		)
 	} catch (error) {
 		console.error('[Settings] Error loading settings:', error)
 		new Notice('Failed to load settings. Using defaults.')
 		return CreateOrOpenFilePluginSettings.DEFAULT
 	}
+}
+
+function recoverFromInvalidSettings(
+	errors: ValidationErrors,
+	settingsJSON: CreateOrOpenFilePluginSettingsJSON,
+): CreateOrOpenFilePluginSettings {
+	const partial = buildSettingsFromValidCommands(errors, settingsJSON)
+	if (partial !== null) {
+		const originalCount = settingsJSON.openOrCreateCommandConfigs.length
+		const removedCount = originalCount - partial.getOpenOrCreateCommandConfigs().length
+		new Notice(`${removedCount} invalid command(s) removed. Valid commands loaded.`)
+		return partial
+	}
+	console.error('[Settings] Invalid settings:', errors.getErrorSummary())
+	new Notice('Settings file is invalid. Using defaults.')
+	return CreateOrOpenFilePluginSettings.DEFAULT
 }

@@ -89,42 +89,45 @@ describe('isCommandSettings', () => {
 		).toBe(false)
 	})
 
-	it('should return false for objects with wrong field types', () => {
-		expect(
-			isCommandSettings({
+	it.each([
+		[
+			'commandName',
+			{
 				commandName: 123,
 				templateFilePath: 'template.md',
 				destinationFolderPattern: 'folder',
 				fileNamePattern: 'file.md',
-			}),
-		).toBe(false)
-
-		expect(
-			isCommandSettings({
+			},
+		],
+		[
+			'templateFilePath',
+			{
 				commandName: 'test',
 				templateFilePath: 123,
 				destinationFolderPattern: 'folder',
 				fileNamePattern: 'file.md',
-			}),
-		).toBe(false)
-
-		expect(
-			isCommandSettings({
+			},
+		],
+		[
+			'destinationFolderPattern',
+			{
 				commandName: 'test',
 				templateFilePath: 'template.md',
 				destinationFolderPattern: 123,
 				fileNamePattern: 'file.md',
-			}),
-		).toBe(false)
-
-		expect(
-			isCommandSettings({
+			},
+		],
+		[
+			'fileNamePattern',
+			{
 				commandName: 'test',
 				templateFilePath: 'template.md',
 				destinationFolderPattern: 'folder',
 				fileNamePattern: 123,
-			}),
-		).toBe(false)
+			},
+		],
+	])('should return false for objects with wrong field types: %s', (_field, command) => {
+		expect(isCommandSettings(command)).toBe(false)
 	})
 })
 
@@ -173,37 +176,23 @@ describe('isImportedSettings', () => {
 		expect(isImportedSettings({ openOrCreateCommandConfigs: null })).toBe(false)
 	})
 
-	it('should return false for arrays with invalid commandConfigs', () => {
-		expect(
-			isImportedSettings({
-				openOrCreateCommandConfigs: [null],
-			}),
-		).toBe(false)
-
-		expect(
-			isImportedSettings({
-				openOrCreateCommandConfigs: ['string'],
-			}),
-		).toBe(false)
-
-		expect(
-			isImportedSettings({
-				openOrCreateCommandConfigs: [123],
-			}),
-		).toBe(false)
-
-		expect(
-			isImportedSettings({
-				openOrCreateCommandConfigs: [
-					{
-						commandName: 'valid-command',
-						templateFilePath: 'template.md',
-						destinationFolderPattern: 'folder',
-						fileNamePattern: 'file.md',
-					},
-					{ commandName: 123 }, // Invalid command
-				],
-			}),
-		).toBe(false)
+	it.each([
+		['null', [null]],
+		['a string', ['string']],
+		['a number', [123]],
+		[
+			'an invalid command after a valid one',
+			[
+				{
+					commandName: 'valid-command',
+					templateFilePath: 'template.md',
+					destinationFolderPattern: 'folder',
+					fileNamePattern: 'file.md',
+				},
+				{ commandName: 123 }, // Invalid command
+			],
+		],
+	])('should return false for arrays with invalid commandConfigs: %s', (_kind, commandConfigs) => {
+		expect(isImportedSettings({ openOrCreateCommandConfigs: commandConfigs })).toBe(false)
 	})
 })

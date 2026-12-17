@@ -7,15 +7,17 @@ import { validateSettings } from './validation/validateSettings'
 import { CreateOrOpenFilePluginSettings } from '../models/CreateOrOpenFilePluginSettings'
 
 export class SettingsTab extends PluginSettingTab {
-	saveSettingsAndRegisterCommands: (newSettings: CreateOrOpenFilePluginSettings) => Promise<void>
+	saveSettingsAndRegisterCommandsFn: (newSettings: CreateOrOpenFilePluginSettings) => Promise<void>
 
 	constructor(
 		app: App,
 		plugin: CreateOrOpenFilePlugin,
-		saveSettingsAndRegisterCommands: (newSettings: CreateOrOpenFilePluginSettings) => Promise<void>,
+		saveSettingsAndRegisterCommandsFn: (
+			newSettings: CreateOrOpenFilePluginSettings,
+		) => Promise<void>,
 	) {
 		super(app, plugin)
-		this.saveSettingsAndRegisterCommands = saveSettingsAndRegisterCommands
+		this.saveSettingsAndRegisterCommandsFn = saveSettingsAndRegisterCommandsFn
 	}
 
 	display(): void {
@@ -29,7 +31,7 @@ export class SettingsTab extends PluginSettingTab {
 		render(
 			h(SettingsLayout, {
 				settings: currentSettings,
-				saveSettingsAndRegisterCommands: this.saveSettingsAndRegisterCommands,
+				saveSettingsAndRegisterCommandsFn: this.saveSettingsAndRegisterCommandsFn,
 				settingsEvents: plugin.settingsEvents,
 			}),
 			containerEl,
@@ -37,10 +39,10 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	hide(): void {
-		const validationResult = validateSettings(
+		const validationOutcome = validateSettings(
 			(this.plugin as CreateOrOpenFilePlugin).settings.toJSON(),
 		)
-		if (!validationResult.isValid) {
+		if (!validationOutcome.isValid) {
 			new Notice(`Please fill out the required settings for the new command to work`, 10000)
 		}
 		// Unmount the Preact tree when settings tab is hidden

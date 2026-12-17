@@ -1,17 +1,15 @@
 import { debounce, Events, Notice, Plugin } from 'obsidian'
-import { SettingsTab } from './settings/common/SettingsTab'
-import { createOrOpenFileCommandCallback } from './command/open-or-create/commandCallback'
-import { ObsidianAdapter } from './notes/obsidianAdapter'
+import { SettingsTab, CreateOrOpenFilePluginSettings, parseSettings } from './settings'
+import { createOrOpenFileCommandCallback } from './command'
+import { ObsidianAdapter } from './notes'
 import { OpenOrCreateCommandConfig, CreateOrOpenFilePluginSettingsJSON } from './types'
-import { CreateOrOpenFilePluginSettings } from './settings/models/CreateOrOpenFilePluginSettings'
-import { parseSettings } from './settings/common/parseSettings'
 
 export default class CreateOrOpenFilePlugin extends Plugin {
 	settings!: CreateOrOpenFilePluginSettings
 	settingsEvents = new Events()
 	private hasRegisteredCommands = false
 
-	private debouncedReload = debounce(
+	private debouncedReloadFn = debounce(
 		async () => {
 			this.settings = await parseSettings(
 				() => this.loadData() as Promise<CreateOrOpenFilePluginSettingsJSON>,
@@ -42,7 +40,7 @@ export default class CreateOrOpenFilePlugin extends Plugin {
 
 	// When Obsidian Sync copies settings from another device
 	async onExternalSettingsChange() {
-		this.debouncedReload()
+		this.debouncedReloadFn()
 	}
 
 	private registerCommands(commandConfigs: OpenOrCreateCommandConfig[]): void {

@@ -4,8 +4,8 @@ import { TimeShiftParser } from '../../timeShift'
 import { formatInTimeZone } from 'date-fns-tz'
 
 // Mock the date-fns module to make its `format` function timezone-aware for tests.
-vi.mock('date-fns', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('date-fns')>()
+vi.mock('date-fns', async (importOriginalFn) => {
+	const actual = await importOriginalFn<typeof import('date-fns')>()
 	return {
 		...actual,
 		format: (date: Date, formatString: string): string => {

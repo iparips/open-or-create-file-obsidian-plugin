@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { validateSettings } from '../validateSettings'
-import type { OpenOrCreateCommandConfig } from '../../../../types'
+import type { OpenOrCreateCommandConfig, ValidationError } from '../../../../types'
 import { isCommandSettings, isImportedSettings } from '../typeGuards'
 
 // Mock the type guards
@@ -131,6 +131,27 @@ describe('validateSettings', () => {
 		})
 	})
 
+	const MANDATORY_FIELD_ERRORS: ValidationError[] = [
+		{
+			field: 'commandName',
+			fieldDisplayName: 'Command name',
+			message: 'This field is mandatory',
+			commandIndex: 0,
+		},
+		{
+			field: 'destinationFolderPattern',
+			fieldDisplayName: 'Destination folder',
+			message: 'This field is mandatory',
+			commandIndex: 0,
+		},
+		{
+			field: 'fileNamePattern',
+			fieldDisplayName: 'File name',
+			message: 'This field is mandatory',
+			commandIndex: 0,
+		},
+	]
+
 	it('should validate required fields', () => {
 		vi.mocked(isImportedSettings).mockReturnValue(true)
 		vi.mocked(isCommandSettings).mockReturnValue(true)
@@ -148,25 +169,7 @@ describe('validateSettings', () => {
 		const result = validateSettings(invalidData)
 
 		expect(result.isValid).toBe(false)
-		expect(result.errors).toHaveLength(3)
-		expect(result.errors[0]).toEqual({
-			field: 'commandName',
-			fieldDisplayName: 'Command name',
-			message: 'This field is mandatory',
-			commandIndex: 0,
-		})
-		expect(result.errors[1]).toEqual({
-			field: 'destinationFolderPattern',
-			fieldDisplayName: 'Destination folder',
-			message: 'This field is mandatory',
-			commandIndex: 0,
-		})
-		expect(result.errors[2]).toEqual({
-			field: 'fileNamePattern',
-			fieldDisplayName: 'File name',
-			message: 'This field is mandatory',
-			commandIndex: 0,
-		})
+		expect(result.errors).toEqual(MANDATORY_FIELD_ERRORS)
 	})
 
 	describe('type guard checks', () => {

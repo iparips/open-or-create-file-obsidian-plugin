@@ -1,62 +1,40 @@
-import { useEffect, useState } from 'preact/hooks'
 import type { Events } from 'obsidian'
 import { CreateOrOpenFilePluginSettings } from '../../models/CreateOrOpenFilePluginSettings'
-import { ValidationResult } from '../validation/validationResult'
-import { validateSettings } from '../validation/validateSettings'
+import { SettingsValidationOutcome } from '../validation/SettingsValidationOutcome'
+import { useValidatedSettings } from './useValidatedSettings'
 
 interface UseSettingsProps {
 	initialSettings: CreateOrOpenFilePluginSettings
-	saveSettingsAndRegisterCommands: (newSettings: CreateOrOpenFilePluginSettings) => Promise<void>
+	saveSettingsAndRegisterCommandsFn: (newSettings: CreateOrOpenFilePluginSettings) => Promise<void>
 	settingsEvents: Events
 }
 
-interface UseSettingsResult {
+interface EditableSettings {
 	settings: CreateOrOpenFilePluginSettings
-	updateSettingsAndTriggerValidation: (newSettings: CreateOrOpenFilePluginSettings) => Promise<void>
-	validationResult: ValidationResult
+	updateSettingsAndTriggerValidationFn: (
+		newSettings: CreateOrOpenFilePluginSettings,
+	) => Promise<void>
+	validationOutcome: SettingsValidationOutcome
 }
 
 export function useSettings({
 	initialSettings,
-	saveSettingsAndRegisterCommands,
+	saveSettingsAndRegisterCommandsFn,
 	settingsEvents,
-}: UseSettingsProps): UseSettingsResult {
-	const [settings, setSettings] = useState<CreateOrOpenFilePluginSettings>(initialSettings)
-	const [validationResult, setValidationResult] = useState<ValidationResult>(() =>
-		validateSettings(initialSettings.toJSON()),
+}: UseSettingsProps): EditableSettings {
+	const { settings, setSettingsFn, validationOutcome } = useValidatedSettings(
+		initialSettings,
+		settingsEvents,
 	)
 
-	// Handle external settings changes (e.g., from Obsidian Sync)
-	// settingsEvents is a stable service reference, not reactive data
-	useEffect(() => {
-		const handleSettingsReloaded = (newSettings: CreateOrOpenFilePluginSettings) => {
-			setSettings(newSettings)
-			setValidationResult(validateSettings(newSettings.toJSON()))
-		}
-
-		const eventRef = settingsEvents.on(
-			'settings-reloaded',
-			handleSettingsReloaded as (...data: unknown[]) => unknown,
-		)
-
-		return () => {
-			settingsEvents.offref(eventRef)
-		}
-	}, [])
-
-	// Re-validate when settings change
-	useEffect(() => {
-		setValidationResult(validateSettings(settings.toJSON()))
-	}, [settings])
-
 	const updateSettings = async (newSettings: CreateOrOpenFilePluginSettings) => {
-		setSettings(newSettings)
-		await saveSettingsAndRegisterCommands(newSettings)
+		setSettingsFn(newSettings)
+		await saveSettingsAndRegisterCommandsFn(newSettings)
 	}
 
 	return {
 		settings,
-		updateSettingsAndTriggerValidation: updateSettings,
-		validationResult,
+		updateSettingsAndTriggerValidationFn: updateSettings,
+		validationOutcome,
 	}
 }
