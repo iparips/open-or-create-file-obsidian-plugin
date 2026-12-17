@@ -1,0 +1,18 @@
+{
+	"$schema": "./node_modules/fallow/schema.json",
+	// Outside src and not read by any config fallow loads, so not analysed at all.
+	"ignorePatterns": ["scripts/**", "version-bump.mjs"],
+	// The root configs feed the module graph, so they are analysed but report nothing.
+	"ignoreFindings": ["!src/**"],
+	// ignoreFindings cannot hide a manifest finding, and package.json is not src.
+	"rules": {
+		"unused-dev-dependencies": "off",
+		"unlisted-dependencies": "off",
+		"unlisted-binaries": "off",
+	},
+	// ESLint owns file and function length, with its own rule for describe blocks.
+	// fallow has no switch for the check, so the limit sits past any function's length.
+	"health": { "maxUnitSize": 100000 },
+	// Sees a call through a union's type. Best effort: coupling and dynamic access never resolve completely.
+	"typeAware": { "enabled": true, "projects": ["tsconfig.json"] },
+}

@@ -12,13 +12,13 @@ Important: Always create releases from the `main` branch after merging your feat
 git checkout main && git pull
 ```
 
-### 2. Build the Plugin
+### 2. Check and Build the Plugin
 
 ```bash
-bun run build
+bun run verify
 ```
 
-This runs tests, linting, and builds `main.js`.
+This runs the type check, tests with the coverage gate, ESLint, fallow and Prettier, then builds `main.js`.
 
 ### 3. Bump the Version
 

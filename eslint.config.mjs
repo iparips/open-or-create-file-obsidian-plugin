@@ -82,6 +82,7 @@ export default defineConfig([
 						'vite.config.mts',
 						'report.config.mjs',
 						'test-files.mjs',
+						'scripts/*.mjs',
 						'scripts/eslint/*.mjs',
 					],
 				},

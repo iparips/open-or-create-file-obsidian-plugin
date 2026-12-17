@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config'
+import { TEST_FILES } from './test-files.mjs'
 
 export default defineConfig({
 	resolve: {
@@ -7,6 +8,9 @@ export default defineConfig({
 		},
 	},
 	test: {
+		// A worktree under .claude is a second checkout, and the default glob walks
+		// it: vitest reads no .gitignore, so another branch's failures land here.
+		include: ['src/**/*.{test,spec}.{ts,tsx}'],
 		environment: 'happy-dom',
 		testTimeout: 10000,
 		hookTimeout: 10000,
@@ -19,7 +23,7 @@ export default defineConfig({
 			// json feeds the code health report; html is the page it links to.
 			reporter: ['text-summary', 'json', 'html'],
 			include: ['src/**/*.{ts,tsx}'],
-			exclude: ['src/**/__tests__/**', 'src/testUtils/**', 'src/**/*.d.ts'],
+			exclude: [...TEST_FILES, 'src/**/*.d.ts'],
 		},
 	},
 	optimizeDeps: {

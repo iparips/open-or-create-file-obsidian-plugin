@@ -1,12 +1,22 @@
+# CI on every push and pull request, and the release's assets when one is
+# published. Drafting the release stays a person's job; this attaches the three
+# files to it, so a release is never a hand-uploaded bundle from a laptop.
 name: Build
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
     branches: [main]
+    # The default three, plus ready_for_review: the report skips a draft, so a
+    # pull request marked ready needs a run of its own.
+    types: [opened, synchronize, reopened, ready_for_review]
+  # Published rather than created: a release published from a draft fires no
+  # created event, and gets no assets.
   release:
     types: [published]
+  # For a release whose event started no build: name its tag, and this builds
+  # that tag and attaches the assets. Left empty, it only builds.
   workflow_dispatch:
     inputs:
       tag:
@@ -15,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  # attest-build-provenance signs the assets with these two.
   id-token: write
   attestations: write
 
@@ -22,9 +33,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
-    container:
-      image: node:24-alpine
+    # Empty unless this run releases, which is what every release step checks.
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
 
     steps:
       - name: Checkout code
@@ -32,45 +43,73 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
 
-      - name: Install Bun and timezone data
-        run: |
-          apk add --no-cache curl unzip bash github-cli
-          curl -fsSL https://bun.sh/install | bash
-          export PATH="$HOME/.bun/bin:$PATH"
-          echo "$HOME/.bun/bin" >> $GITHUB_PATH
+      # Pinned rather than latest: the bundler's version is what a release's
+      # main.js is built by, and the directory's scan rebuilds from source and
+      # compares. On latest the two differ whenever Bun ships between them, and
+      # the scan reads that as an asset changed after building. Raise it
+      # deliberately, and say the same version in CONTRIBUTING.md.
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Run tests
-        run: bun run test:ci
+      # Separate steps rather than one `verify`, so a red run names which check
+      # failed in the job list rather than in the log. `format` is left out: it
+      # rewrites files, which a CI run must not do.
+      - name: Typecheck
+        run: bun run typecheck
 
-      - name: Build with Bun
-        run: bun run build:no-tests
+      - name: Test, with the coverage gate
+        run: bun run test:coverage
 
-      - name: Upload to release
-        if: github.event_name == 'release' || inputs.tag != ''
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
-        run: gh release upload "$RELEASE_TAG" main.js manifest.json styles.css --repo '${{ github.repository }}' --clobber
+      - name: Lint
+        run: bun run lint
 
-      - name: Attest release assets
-        if: github.event_name == 'release' || inputs.tag != ''
+      # After the test step, whose coverage file the health check reads.
+      - name: Unused code, complexity, duplication and security
+        run: bun run lint:fallow
+
+      # The same script the community directory's scan calls to rebuild from
+      # source, so the two agree by construction.
+      - name: Build
+        run: bun run build
+
+      # A release whose manifest disagrees with its tag is one the directory
+      # cannot resolve, and it is cheaper to fail here than to yank a listing.
+      - name: Check the manifest matches the release tag
+        if: env.RELEASE_TAG != ''
+        run: |
+          manifest="$(jq -r .version manifest.json)"
+          if [[ "$manifest" != "$RELEASE_TAG" ]]; then
+            echo "manifest.json says $manifest, the release tag says $RELEASE_TAG" >&2
+            exit 1
+          fi
+
+      - name: Attest the assets
+        if: env.RELEASE_TAG != ''
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: |
-            main.js
-            manifest.json
-            styles.css
+          subject-path: 'main.js, manifest.json, styles.css'
+
+      - name: Upload to release
+        if: env.RELEASE_TAG != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "$RELEASE_TAG" \
+            main.js manifest.json styles.css \
+            --repo '${{ github.repository }}' --clobber
 
   # The code health report beside the build, never blocking it: findings do not
-  # fail a run, and a step that fails shows as a warning, not a red build.
+  # fail a run, and a tool that fails still leaves the rest of the report.
   report:
-    if: github.event_name != 'release'
+    # Not on a draft: its code is not finished, so there is nothing to report on yet.
+    if: github.event_name != 'release' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    continue-on-error: true
     permissions:
       contents: read
 
@@ -83,6 +122,8 @@ jobs:
 
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -93,7 +134,7 @@ jobs:
             bun run report --base origin/main
           else
             bun run report
-          fi || echo "::warning title=Code health report::A report step failed; see the log and the code-health-report artifact."
+          fi
 
       # priorities.md on the run's summary page, readable without a download.
       - name: Show the priorities
