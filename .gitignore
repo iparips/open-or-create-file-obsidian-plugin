@@ -5,6 +5,9 @@
 *.iml
 .idea
 
+# Vim swap files
+*.swp
+
 # npm
 node_modules
 
