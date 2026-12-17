@@ -9,6 +9,8 @@
 		"unused-dev-dependencies": "off",
 		"unlisted-dependencies": "off",
 		"unlisted-binaries": "off",
+		// Flags types the file imports from a module that exports them: every hit was a false positive (fallow 3.57).
+		"private-type-leak": "off",
 	},
 	// ESLint owns file and function length, with its own rule for describe blocks.
 	// fallow has no switch for the check, so the limit sits past any function's length.

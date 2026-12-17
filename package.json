@@ -13,10 +13,10 @@
 		"typecheck": "tsc --noEmit -p .",
 		"lint": "eslint . --max-warnings 0",
 		"lint:fix": "eslint . --fix",
-		"lint:fallow": "fallow --skip dupes --coverage coverage/coverage-final.json --quiet && fallow dupes --fail-on-issues --quiet && fallow security --fail-on-issues --quiet",
+		"lint:fallow": "fallow dead-code --quiet && fallow health --complexity --coverage coverage/coverage-final.json --quiet && fallow dupes --fail-on-issues --quiet && fallow security --fail-on-issues --quiet",
 		"format": "prettier --write . --log-level warn",
 		"test": "vitest run --reporter=verbose --no-watch",
-		"test:coverage": "vitest run --coverage --no-watch && bun scripts/coverage-gate.mjs",
+		"test:coverage": "vitest run --coverage --no-watch --reporter=dot && bun scripts/coverage-gate.mjs",
 		"report": "bun node_modules/tyto-code-health/bin/tyto-code-health.mjs",
 		"report:branch": "bun run report --base origin/main"
 	},
