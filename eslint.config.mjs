@@ -23,7 +23,7 @@ const LOOPS = [
 // blur. Component props named onChange are callbacks and stay legal.
 const ON_CHANGE = {
 	selector: "JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name='onChange']",
-	message: 'Preact fires onChange on blur. Use onInput on a text field.',
+	message: 'onChange fires on blur. Use onInput on a text field.',
 }
 
 const HOOK_IN_TSX = 'Define a hook in a .ts file under hooks/, where it is held to 20 lines.'
