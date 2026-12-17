@@ -23,4 +23,23 @@ describe('SettingInput', () => {
 
 		expect(onChange.mock.calls).toEqual([['a'], ['ab']])
 	})
+
+	it('passes the value to onBlur when the input blurs', async () => {
+		const onBlur = vi.fn()
+		render(
+			<SettingInput
+				name="Command name"
+				description=""
+				placeholder="Enter name"
+				value="My command"
+				onChange={vi.fn()}
+				onBlur={onBlur}
+			/>,
+		)
+
+		await userEvent.setup().click(screen.getByPlaceholderText('Enter name'))
+		await userEvent.setup().tab()
+
+		expect(onBlur).toHaveBeenCalledWith('My command')
+	})
 })

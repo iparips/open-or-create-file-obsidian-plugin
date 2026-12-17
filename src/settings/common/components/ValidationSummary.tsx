@@ -6,10 +6,6 @@ interface ErrorSummaryProps {
 }
 
 export const ValidationSummary: FunctionComponent<ErrorSummaryProps> = ({ validationOutcome }) => {
-	if (validationOutcome.isValid) {
-		return null
-	}
-
 	return validationOutcome.fold(
 		() => null,
 		(errors) => (
