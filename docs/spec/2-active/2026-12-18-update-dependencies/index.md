@@ -12,7 +12,7 @@ Active.
 | Stage        | Reviewed   | Findings   |
 | ------------ | ---------- | ---------- |
 | Requirements | 2026-12-18 | 4: 4 fixed |
-| Design       | no         |            |
+| Design       | 2026-12-18 | 3: 3 fixed |
 | Build        | no         |            |
 
 Brings every dependency up to its latest release the stack allows, with no change in behaviour.
@@ -23,3 +23,6 @@ Brings every dependency up to its latest release the stack allows, with no chang
 - [1-requirements/4-review.md](1-requirements/4-review.md) - the requirements review
 - [2-design/1-design.md](2-design/1-design.md) - the updates, their commits and what each major asks
 - [2-design/2-decisions.md](2-design/2-decisions.md) - assumptions the design rests on
+- [2-design/3-review.md](2-design/3-review.md) - the design review
+- [3-build/1-handoff-to-review.md](3-build/1-handoff-to-review.md) - the builder's handover to the build review
+- [3-build/2-review-prompt.md](3-build/2-review-prompt.md) - starts the build review

@@ -11,12 +11,12 @@ Move Bun and every package `bun outdated` lists to its latest release the stack 
 
 ## Behaviour Change
 
-| Concern          | Today                   | New                                   |
-| ---------------- | ----------------------- | ------------------------------------- |
-| Plugin behaviour | as shipped in 0.5.7     | unchanged                             |
-| Bundle (main.js) | built by Bun 1.3.13     | built by Bun 1.4.5, so its bytes move |
-| Test runner      | vitest 4.1.12           | vitest 5.1.2                          |
-| Gate             | `bun run verify` passes | `bun run verify` passes               |
+| Concern          | Today               | New                                   |
+| ---------------- | ------------------- | ------------------------------------- |
+| Plugin behaviour | as shipped in 0.5.7 | unchanged                             |
+| Bundle (main.js) | built by Bun 1.3.13 | built by Bun 1.4.5, so its bytes move |
+| Test runner      | vitest 4.1.12       | vitest 5.1.2                          |
+| Gate             | verify passes       | verify passes                         |
 
 No sequence diagram, interfaces or log points: no runtime path, type or log line changes.
 
@@ -40,7 +40,12 @@ Versions read from `bun outdated` under Bun 1.3.13 on 2026-12-18. Bun's latest s
 | @testing-library/jest-dom   | 7.0.1   | 8.0.0   | major | 4      |
 | jsdom                       | 30.1.3  | 31.3.0  | major | 5      |
 
-Held, per the requirements' Out of Scope: @codemirror/view 6.44.3 (obsidian 1.16.0 pins 6.43.13), typescript 7.1.2 (typescript-eslint's peer stops below 6.1), tyto-code-health (no tag past 0.2.1), and the eslint-plugin-n override (sdl 1.1.0 still pins 17.10.3).
+Held, per the requirements' Out of Scope:
+
+- @codemirror/view 6.44.3: obsidian 1.16.0 pins 6.43.13.
+- typescript 7.1.2: typescript-eslint's peer stops below 6.1.
+- tyto-code-health: no tag past 0.2.1.
+- The eslint-plugin-n override: sdl 1.1.0 still pins 17.10.3.
 
 ## How Each Pin Moves
 
@@ -50,7 +55,9 @@ Held, per the requirements' Out of Scope: @codemirror/view 6.44.3 (obsidian 1.16
 
 ## What The Majors Ask
 
-- vitest 5: needs Node 22.12 or later and Vite 6.4 or later. clearMocks now defaults to true, coverage include and exclude match relative to the root without picomatch's contains, and artefacts land in .vitest/. vite.config.mts uses root-relative globs already, so coverage's file set should hold. A test relying on mock history surviving across tests would fail and gets fixed in the test.
+- vitest 5: needs Node 22.12 or later and Vite 6.4 or later, which it installs as a peer.
+- vitest 5: clearMocks defaults to true. A test relying on mock history surviving across tests would fail, and gets fixed in the test.
+- vitest 5: coverage include and exclude match relative to the root without picomatch's contains. vite.config.mts uses root-relative globs, so coverage's file set holds.
 - @testing-library/jest-dom 8: its peer is vitest ">=5 <6", so it follows commit 3. No source file imports it.
 - jsdom 31: needs Node 22.22.2, 24.15 or 26 and later. No source file imports it; the suite runs on happy-dom.
 
