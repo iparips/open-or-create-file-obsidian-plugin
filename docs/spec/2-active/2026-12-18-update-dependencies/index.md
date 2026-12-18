@@ -10,7 +10,7 @@ updated: 2026-12-18
 Active.
 
 | Stage        | Reviewed   | Findings   |
-|--------------|------------|------------|
+| ------------ | ---------- | ---------- |
 | Requirements | 2026-12-18 | 4: 4 fixed |
 | Design       | no         |            |
 | Build        | no         |            |

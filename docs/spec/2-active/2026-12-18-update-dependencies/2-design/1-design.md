@@ -11,12 +11,12 @@ Move Bun and every package `bun outdated` lists to its latest release the stack 
 
 ## Behaviour Change
 
-| Concern           | Today                     | New                                  |
-|-------------------|---------------------------|--------------------------------------|
-| Plugin behaviour  | as shipped in 0.5.7       | unchanged                            |
-| Bundle (main.js)  | built by Bun 1.3.13       | built by Bun 1.4.5, so its bytes move |
-| Test runner       | vitest 4.1.12             | vitest 5.1.2                         |
-| Gate              | `bun run verify` passes   | `bun run verify` passes              |
+| Concern          | Today                   | New                                   |
+| ---------------- | ----------------------- | ------------------------------------- |
+| Plugin behaviour | as shipped in 0.5.7     | unchanged                             |
+| Bundle (main.js) | built by Bun 1.3.13     | built by Bun 1.4.5, so its bytes move |
+| Test runner      | vitest 4.1.12           | vitest 5.1.2                          |
+| Gate             | `bun run verify` passes | `bun run verify` passes               |
 
 No sequence diagram, interfaces or log points: no runtime path, type or log line changes.
 
@@ -25,7 +25,7 @@ No sequence diagram, interfaces or log points: no runtime path, type or log line
 Versions read from `bun outdated` under Bun 1.3.13 on 2026-12-18. Bun's latest stable on npm is 1.4.5.
 
 | Package                     | Old     | New     | Kind  | Commit |
-|-----------------------------|---------|---------|-------|--------|
+| --------------------------- | ------- | ------- | ----- | ------ |
 | bun (packageManager)        | 1.3.13  | 1.4.5   | minor | 1      |
 | preact                      | 11.2.0  | 11.3.0  | minor | 2      |
 | eslint                      | 10.16.0 | 10.17.0 | minor | 2      |
