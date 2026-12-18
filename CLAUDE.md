@@ -17,6 +17,17 @@
 - The eslint-plugin-n override clears a minimatch advisory. @microsoft/eslint-plugin-sdl, via
   eslint-plugin-obsidianmd, pins 17.10.3. Drop the override once sdl moves past it.
 
+## Branching In CI
+
+The Build issue workflow (.github/workflows/build-issue.yml) runs an agent on an issue when Ilya labels it Build. There every change is a feature: work on the branch the run created, commit as you go, push it, and open a pull request against `main`. Never push to `main` and never merge.
+
+The agent takes the issue through the sdd skill, and its stops and handovers change shape in CI:
+
+- A stop for decisions ends the run. The agent pushes, comments on its draft pull request tagging Ilya with the decisions file and numbers, and an @claude reply there starts the next run on the same branch.
+- A handover to the next stage carries on in the same run. It still writes the stage's prompt file and commits the spec folder, but starts no new session: CI has no terminal tabs.
+- Reviewers run in subagents, the build review included.
+- An @claude comment that only asks for specific fixes is not a spec stage. The agent makes them, passes the gate, pushes and replies, without the sdd skill.
+
 ## Docs
 
 - Architecture overview: docs/architecture/README.md
