@@ -28,7 +28,7 @@
 		"url": "https://github.com/sponsors/iparips"
 	},
 	"devDependencies": {
-		"@testing-library/jest-dom": "^7.0.1",
+		"@testing-library/jest-dom": "^8.0.0",
 		"@testing-library/preact": "^3.2.6",
 		"@testing-library/user-event": "^14.6.15",
 		"@types/file-saver": "^2.0.7",
