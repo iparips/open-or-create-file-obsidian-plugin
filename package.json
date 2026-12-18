@@ -3,7 +3,7 @@
 	"version": "0.5.7",
 	"description": "Create custom Obsidian commands that open or create files using configurable patterns and templates.",
 	"main": "main.js",
-	"packageManager": "bun@1.3.13",
+	"packageManager": "bun@1.4.5",
 	"scripts": {
 		"build": "bun build src/main.ts --outdir . --entry-naming \"[name].[ext]\" --external obsidian --format cjs --sourcemap",
 		"verify": "bun run typecheck && bun run test:coverage && bun run lint && bun run lint:fallow && bun run format && bun run build",

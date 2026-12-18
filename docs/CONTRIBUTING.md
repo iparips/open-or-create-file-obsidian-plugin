@@ -4,7 +4,7 @@ This project uses [Bun](https://bun.sh/) for TypeScript development, which simpl
 
 ### Setup
 
-1. Install Bun 1.3.13, the version package.json's packageManager pins and CI builds with
+1. Install Bun 1.4.5, the version package.json's packageManager pins and CI builds with
 2. Clone this repository
 3. Run `bun install` to install dependencies
 4. Run `bun run verify` to check and build the plugin
